@@ -1,31 +1,30 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-import { useTicket } from "@/hooks/useTicket";
-
 import TicketCard from "./TicketCard";
+import TicketPagination from "./TicketPagination";
 
 import styles from "./TicketList.module.css";
 
-const PRIORITY_RANK = {
-  low: 1,
-  medium: 2,
-  high: 3,
-  urgent: 4,
-};
+const VALID_STATUSES = ["all", "open", "in_progress", "resolved", "closed"];
 
-export default function TicketList({ heading, description }) {
-  // =========================================
-  // 1. TICKET CONTEXT
-  // =========================================
+const VALID_PRIORITIES = ["all", "low", "medium", "high", "urgent"];
 
-  const { tickets, isLoading, error, filterTicketList } = useTicket();
+const VALID_SORTS = ["newest", "oldest", "priorityHigh", "priorityLow"];
 
+export default function TicketList({
+  heading,
+  description,
+  tickets = [],
+  totalTickets = 0,
+  currentPage = 1,
+  totalPages = 1,
+}) {
   // =========================================
-  // 2. URL STATE
+  // 1. URL STATE
   // =========================================
 
   const router = useRouter();
@@ -34,68 +33,49 @@ export default function TicketList({ heading, description }) {
 
   const queryString = searchParams.toString();
 
-  const urlSearch = searchParams.get("search") || "";
+  const urlSearch = searchParams.get("search") ?? "";
 
-  const status = searchParams.get("status") || "All";
-  const priority = searchParams.get("priority") || "All";
-  const sort = searchParams.get("sort") || "newest";
+  const rawStatus = searchParams.get("status") ?? "all";
+  const rawPriority = searchParams.get("priority") ?? "all";
+  const rawSort = searchParams.get("sort") ?? "newest";
+
+  // Validate values for the UI.
+  const status = VALID_STATUSES.includes(rawStatus.toLowerCase())
+    ? rawStatus.toLowerCase()
+    : "all";
+
+  const priority = VALID_PRIORITIES.includes(rawPriority.toLowerCase())
+    ? rawPriority.toLowerCase()
+    : "all";
+
+  const sort = VALID_SORTS.includes(rawSort) ? rawSort : "newest";
 
   const [search, setSearch] = useState(urlSearch);
 
   const [isPending, startTransition] = useTransition();
 
-  // Synchronize search input with browser navigation.
+  // =========================================
+  // 2. SYNCHRONIZE SEARCH
+  // =========================================
+
   useEffect(() => {
     setSearch(urlSearch);
   }, [urlSearch]);
 
   // =========================================
-  // 3. CLIENT-SIDE FILTERING AND SORTING
-  // =========================================
-
-  const filteredTickets = useMemo(() => {
-    const filtered = filterTicketList(tickets, {
-      status,
-      priority,
-      search,
-    });
-
-    return [...filtered].sort((a, b) => {
-      if (sort === "oldest") {
-        return new Date(a.createdAt ?? 0) - new Date(b.createdAt ?? 0);
-      }
-
-      if (sort === "priorityHigh") {
-        return (
-          (PRIORITY_RANK[b.priority] ?? 0) - (PRIORITY_RANK[a.priority] ?? 0)
-        );
-      }
-
-      if (sort === "priorityLow") {
-        return (
-          (PRIORITY_RANK[a.priority] ?? 0) - (PRIORITY_RANK[b.priority] ?? 0)
-        );
-      }
-
-      // Default: newest first.
-      return new Date(b.createdAt ?? 0) - new Date(a.createdAt ?? 0);
-    });
-  }, [tickets, filterTicketList, status, priority, search, sort]);
-
-  // =========================================
-  // 4. UPDATE URL FILTERS
+  // 3. UPDATE URL FILTERS
   // =========================================
 
   function updateFilters(key, value) {
     const params = new URLSearchParams(queryString);
 
-    if (value === "All" || value === "newest" || !value) {
+    if (value === "all" || value === "newest" || !value) {
       params.delete(key);
     } else {
       params.set(key, value);
     }
 
-    // We'll use pagination later.
+    // Reset pagination after changing filters.
     params.delete("page");
 
     const query = params.toString();
@@ -106,21 +86,26 @@ export default function TicketList({ heading, description }) {
   }
 
   // =========================================
-  // 5. SEARCH DEBOUNCE
+  // 4. DEBOUNCED SEARCH
   // =========================================
 
   useEffect(() => {
-    if (search.trim() === urlSearch) return;
+    const normalizedSearch = search.trim();
+
+    if (normalizedSearch === urlSearch) {
+      return;
+    }
 
     const timeout = setTimeout(() => {
       const params = new URLSearchParams(queryString);
 
-      if (search.trim()) {
-        params.set("search", search.trim());
+      if (normalizedSearch) {
+        params.set("search", normalizedSearch);
       } else {
         params.delete("search");
       }
 
+      // Reset pagination when searching.
       params.delete("page");
 
       const query = params.toString();
@@ -134,14 +119,17 @@ export default function TicketList({ heading, description }) {
   }, [search, urlSearch, queryString, pathname, router]);
 
   // =========================================
-  // 6. ACTIVE FILTERS
+  // 5. ACTIVE FILTERS
   // =========================================
 
   const activeFilters =
-    Boolean(search.trim()) || status !== "All" || priority !== "All";
+    Boolean(search.trim()) || status !== "all" || priority !== "all";
+
+  // Prepare URL parameters for pagination.
+  const currentSearchParams = Object.fromEntries(searchParams.entries());
 
   // =========================================
-  // 7. RENDER
+  // 6. RENDER
   // =========================================
 
   return (
@@ -152,7 +140,7 @@ export default function TicketList({ heading, description }) {
           <p>{description}</p>
         </div>
 
-        <span className={styles.ticketCount}>{tickets.length} tickets</span>
+        <span className={styles.ticketCount}>{totalTickets} tickets</span>
       </header>
 
       {/* FILTERS */}
@@ -162,6 +150,7 @@ export default function TicketList({ heading, description }) {
           type="search"
           placeholder="Search tickets..."
           value={search}
+          maxLength={100}
           onChange={(event) => setSearch(event.target.value)}
           className={styles.search}
         />
@@ -171,7 +160,7 @@ export default function TicketList({ heading, description }) {
           onChange={(event) => updateFilters("status", event.target.value)}
           className={styles.select}
         >
-          <option value="All">All statuses</option>
+          <option value="all">All statuses</option>
           <option value="open">Open</option>
           <option value="in_progress">In Progress</option>
           <option value="resolved">Resolved</option>
@@ -183,7 +172,7 @@ export default function TicketList({ heading, description }) {
           onChange={(event) => updateFilters("priority", event.target.value)}
           className={styles.select}
         >
-          <option value="All">All priorities</option>
+          <option value="all">All priorities</option>
           <option value="low">Low</option>
           <option value="medium">Medium</option>
           <option value="high">High</option>
@@ -206,20 +195,26 @@ export default function TicketList({ heading, description }) {
 
       <div className={styles.resultsInfo}>
         <span>
-          Showing {filteredTickets.length} of {tickets.length} tickets
+          Showing {tickets.length} of {totalTickets} tickets
         </span>
 
-        {(isPending || isLoading) && <span>Updating...</span>}
+        {isPending && <span>Updating...</span>}
       </div>
 
-      {error ? (
-        <p className={styles.error}>Unable to load tickets.</p>
-      ) : filteredTickets.length > 0 ? (
-        <div className={styles.ticketGrid}>
-          {filteredTickets.map((ticket) => (
-            <TicketCard key={ticket.id} ticket={ticket} />
-          ))}
-        </div>
+      {tickets.length > 0 ? (
+        <>
+          <div className={styles.ticketGrid}>
+            {tickets.map((ticket) => (
+              <TicketCard key={ticket.id} ticket={ticket} />
+            ))}
+          </div>
+
+          <TicketPagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            searchParams={currentSearchParams}
+          />
+        </>
       ) : (
         <div className={styles.emptyState}>
           <h3>No tickets found</h3>

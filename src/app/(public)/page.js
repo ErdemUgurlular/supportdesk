@@ -1,52 +1,27 @@
-"use client";
-
-import { useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { redirect } from "next/navigation";
 
-import { useAuth } from "@/hooks/useAuth";
+import { getCurrentUser } from "@/lib/auth";
 
 import styles from "./page.module.css";
+import { Suspense } from "react";
 
-export default function HomePage() {
-  const router = useRouter();
+const ALLOWED_ROLES = ["user", "agent", "admin"];
 
-  const { user, isAuthenticated, isLoading, authError, refreshUser } =
-    useAuth();
+async function HomePageContent() {
+  // getCurrentUser is already wrapped with React cache().
+  const user = await getCurrentUser();
 
-  useEffect(() => {
-    if (isLoading || !isAuthenticated) {
-      return;
+  // Redirect authenticated users to their dashboard.
+  if (user) {
+    if (ALLOWED_ROLES.includes(user.role)) {
+      redirect("/dashboard");
     }
 
-    const allowedRoles = ["user", "agent", "admin"];
-
-    if (allowedRoles.includes(user.role)) {
-      router.replace("/dashboard");
-    } else {
-      router.replace("/login");
-    }
-  }, [user, isAuthenticated, isLoading, router]);
-
-  // Wait until authentication has been checked.
-  if (isLoading || isAuthenticated) {
-    return (
-      <main className={styles.landingPage}>
-        <p>Loading SupportDesk...</p>
-      </main>
-    );
+    redirect("/login");
   }
 
-  // Don't mistake a failed session check for a guest session.
-  if (authError) {
-    return (
-      <main className={styles.landingPage}>
-        <h1>Unable to verify your session.</h1>
-        <button onClick={() => refreshUser()}>Try Again</button>
-      </main>
-    );
-  }
-
+  // No authenticated user: render the public landing page.
   return (
     <main className={styles.landingPage}>
       <section className={styles.hero}>
@@ -104,5 +79,13 @@ export default function HomePage() {
         <p>© 2026 SupportDesk. All rights reserved.</p>
       </footer>
     </main>
+  );
+}
+
+export default async function HomePage() {
+  return (
+    <Suspense>
+      <HomePageContent />
+    </Suspense>
   );
 }

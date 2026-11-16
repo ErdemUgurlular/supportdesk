@@ -1,4 +1,5 @@
 import Link from "next/link";
+
 import styles from "./TicketPagination.module.css";
 
 export default function TicketPagination({
@@ -6,7 +7,9 @@ export default function TicketPagination({
   totalPages,
   searchParams,
 }) {
-  if (totalPages <= 1) return null;
+  if (totalPages <= 1) {
+    return null;
+  }
 
   function getPageUrl(page) {
     const params = new URLSearchParams();
@@ -17,38 +20,42 @@ export default function TicketPagination({
       }
     });
 
-    params.set("page", page.toString());
+    params.set("page", String(page));
 
     return `?${params.toString()}`;
   }
 
   return (
-    <nav className={styles.pagination}>
-      <Link
-        href={getPageUrl(currentPage - 1)}
-        className={`${styles.button} ${
-          currentPage === 1 ? styles.disabled : ""
-        }`}
-        aria-disabled={currentPage === 1}
-        tabIndex={currentPage === 1 ? -1 : undefined}
-      >
-        Previous
-      </Link>
+    <nav className={styles.pagination} aria-label="Ticket pagination">
+      {currentPage > 1 ? (
+        <Link href={getPageUrl(currentPage - 1)} className={styles.button}>
+          Previous
+        </Link>
+      ) : (
+        <span
+          className={`${styles.button} ${styles.disabled}`}
+          aria-disabled="true"
+        >
+          Previous
+        </span>
+      )}
 
       <span className={styles.pageInfo}>
         Page {currentPage} of {totalPages}
       </span>
 
-      <Link
-        href={getPageUrl(currentPage + 1)}
-        className={`${styles.button} ${
-          currentPage === totalPages ? styles.disabled : ""
-        }`}
-        aria-disabled={currentPage === totalPages}
-        tabIndex={currentPage === totalPages ? -1 : undefined}
-      >
-        Next
-      </Link>
+      {currentPage < totalPages ? (
+        <Link href={getPageUrl(currentPage + 1)} className={styles.button}>
+          Next
+        </Link>
+      ) : (
+        <span
+          className={`${styles.button} ${styles.disabled}`}
+          aria-disabled="true"
+        >
+          Next
+        </span>
+      )}
     </nav>
   );
 }

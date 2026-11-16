@@ -1,4 +1,5 @@
 "use server";
+import { redirect } from "next/navigation";
 
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { createSession, deleteSession } from "@/lib/auth";
@@ -103,88 +104,54 @@ export async function signUp(previousState, formData) {
 // SIGN IN
 // =========================================
 
-export async function signIn(previousState, formData) {
+export async function signIn(prevState, formData) {
   const email = String(formData.get("email") ?? "")
     .trim()
     .toLowerCase();
 
   const password = String(formData.get("password") ?? "");
 
+  // 1. Validate input.
   if (!email || !password) {
     return {
       message: "Please enter your email and password.",
       type: "error",
-      user: null,
     };
   }
 
-  try {
-    const user = await getUserByEmail(email);
+  // 2. Retrieve account.
+  const user = await getUserByEmail(email);
 
-    if (!user) {
-      return {
-        message: "Invalid email or password.",
-        type: "error",
-        user: null,
-      };
-    }
-
-    const passwordIsValid = await verifyPassword(password, user.password_hash);
-
-    if (!passwordIsValid) {
-      return {
-        message: "Invalid email or password.",
-        type: "error",
-        user: null,
-      };
-    }
-
-    if (user.account_status === "pending") {
-      return {
-        message: "Your account is awaiting administrator approval.",
-        type: "error",
-        user: null,
-      };
-    }
-
-    if (user.account_status === "rejected") {
-      return {
-        message:
-          "Your registration has been rejected. Please contact an administrator.",
-        type: "error",
-        user: null,
-      };
-    }
-
-    if (user.account_status !== "approved") {
-      return {
-        message: "Your account is currently unavailable.",
-        type: "error",
-        user: null,
-      };
-    }
-
-    await createSession(user.id);
-
+  if (!user) {
     return {
-      message: "Login successful!",
-      type: "success",
-      user: {
-        id: user.id,
-        name: user.full_name,
-        email: user.email,
-        role: user.role,
-      },
-    };
-  } catch (error) {
-    console.error("Login error:", error);
-
-    return {
-      message: "Something went wrong. Please try again.",
+      message: "Invalid email or password.",
       type: "error",
-      user: null,
     };
   }
+
+  // 3. Verify password.
+  const passwordMatches = await verifyPassword(password, user.password_hash);
+
+  if (!passwordMatches) {
+    return {
+      message: "Invalid email or password.",
+      type: "error",
+    };
+  }
+
+  // 4. Check account approval.
+  if (user.account_status !== "approved") {
+    return {
+      message: "Your account is awaiting administrator approval.",
+      type: "error",
+    };
+  }
+
+  // 5. Create server-side session.
+  await createSession(user.id);
+
+  // 6. Redirect after successful login.
+  redirect("/dashboard");
 }
 
 // =========================================
@@ -193,6 +160,8 @@ export async function signIn(previousState, formData) {
 
 export async function signOut() {
   await deleteSession();
+
+  redirect("/login");
 
   return {
     success: true,

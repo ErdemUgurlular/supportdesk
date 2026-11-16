@@ -1,29 +1,59 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { useAuth } from "@/hooks/useAuth";
+import { getDashboardData } from "@/lib/dal/dashboard";
 
 import UserDashboard from "@/components/dashboard/user/UserDashboard";
 import AgentDashboard from "@/components/dashboard/agent/AgentDashboard";
 import AdminDashboard from "@/components/dashboard/admin/AdminDashboard";
+import { Suspense } from "react";
 
-export default function DashboardPage() {
-  const { user, isLoading } = useAuth();
+async function DashboardPageContent() {
+  // Retrieve request-cached dashboard data.
+  const data = await getDashboardData();
 
-  if (isLoading || !user) {
-    return <p>Loading dashboard...</p>;
+  if (!data) {
+    redirect("/login");
   }
 
-  switch (user.role) {
+  // Render the appropriate dashboard for the authenticated role.
+  switch (data.user.role) {
     case "user":
-      return <UserDashboard />;
+      return (
+        <UserDashboard
+          user={data.user}
+          statistics={data.statistics}
+          activeTickets={data.activeTickets}
+          resolvedTickets={data.resolvedTickets}
+        />
+      );
 
     case "agent":
-      return <AgentDashboard />;
+      return (
+        <AgentDashboard
+          user={data.user}
+          statistics={data.statistics}
+          recentTickets={data.recentTickets}
+        />
+      );
 
     case "admin":
-      return <AdminDashboard />;
+      return (
+        <AdminDashboard
+          user={data.user}
+          statistics={data.statistics}
+          recentTickets={data.recentTickets}
+        />
+      );
 
     default:
-      return <p>Invalid dashboard role.</p>;
+      redirect("/");
   }
+}
+
+export default async function DashboardPage() {
+  return (
+    <Suspense fallback={<p>Loading dashboard...</p>}>
+      <DashboardPageContent />
+    </Suspense>
+  );
 }

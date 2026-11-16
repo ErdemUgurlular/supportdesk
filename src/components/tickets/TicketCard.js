@@ -1,40 +1,63 @@
 import Link from "next/link";
+
 import styles from "./TicketCard.module.css";
 
 function formatDate(date) {
+  if (!date) return "Date unavailable";
+
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "Date unavailable";
+  }
+
   return new Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
-  }).format(new Date(date));
+  }).format(parsedDate);
+}
+
+function normalizeClassName(value) {
+  return String(value ?? "")
+    .toLowerCase()
+    .trim()
+    .replace(/[_\s-]+/g, "");
+}
+
+function formatStatus(status) {
+  return String(status ?? "Unknown")
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
 export default function TicketCard({ ticket }) {
-  const statusClass = ticket.status?.toLowerCase().replace(/[_\s]+/g, "");
-
-  const priorityClass = ticket.priority?.toLowerCase();
+  const statusClass = normalizeClassName(ticket.status);
+  const priorityClass = normalizeClassName(ticket.priority);
 
   return (
     <article className={styles.card}>
       <div className={styles.topRow}>
         <span className={styles.ticketId}>Ticket #{ticket.id}</span>
 
-        <span className={`${styles.status} ${styles[statusClass] || ""}`}>
-          {ticket.status}
+        <span className={`${styles.status} ${styles[statusClass] ?? ""}`}>
+          {formatStatus(ticket.status)}
         </span>
       </div>
 
       <Link href={`/tickets/${ticket.id}`} className={styles.title}>
-        {ticket.title}
+        {ticket.title ?? "Untitled Ticket"}
       </Link>
 
-      <p className={styles.description}>{ticket.description}</p>
+      {ticket.description && (
+        <p className={styles.description}>{ticket.description}</p>
+      )}
 
       <div className={styles.details}>
         <div className={styles.labels}>
-          <span className={`${styles.priority} ${styles[priorityClass] || ""}`}>
+          <span className={`${styles.priority} ${styles[priorityClass] ?? ""}`}>
             <span className={styles.priorityDot} />
-            {ticket.priority}
+            {ticket.priority ?? "Normal"}
           </span>
 
           {ticket.category && (
@@ -47,12 +70,10 @@ export default function TicketCard({ ticket }) {
 
       <div className={styles.footer}>
         <div>
-          <span className={styles.footerLabel}>
-            {ticket.assignedTo ? "Assigned to" : "Assigned"}
-          </span>
+          <span className={styles.footerLabel}>Assigned to</span>
 
           <span className={styles.footerValue}>
-            {ticket.assignedTo?.name || "Unassigned"}
+            {ticket.assignedTo?.name ?? "Unassigned"}
           </span>
         </div>
 

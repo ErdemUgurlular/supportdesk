@@ -1,32 +1,40 @@
+import styles from "./TicketSection.module.css";
 
-"use client";
+const statConfigs = {
+  user: [
+    { key: "total", label: "Total Tickets" },
+    { key: "resolved", label: "Resolved Tickets" },
+    { key: "active", label: "Active Tickets" },
+  ],
 
-import { useAuth } from "@/hooks/useAuth";
-import { useTicket } from "@/hooks/useTicket";
+  agent: [
+    { key: "total", label: "Assigned Tickets" },
+    { key: "open", label: "Open Tickets" },
+    { key: "inProgress", label: "In Progress" },
+    { key: "resolved", label: "Resolved Tickets" },
+  ],
 
-export default function TicketStatistics() {
-  const { user } = useAuth();
+  admin: [
+    { key: "total", label: "Total Tickets" },
+    { key: "open", label: "Open Tickets" },
+    { key: "inProgress", label: "In Progress" },
+    { key: "resolved", label: "Resolved Tickets" },
+    { key: "closed", label: "Closed Tickets" },
+  ],
+};
 
-  const { getTicketStatistics } = useTicket();
-
-  const statistics = getTicketStatistics(user?.id);
+export default function TicketStatistics({ statistics, variant = "user" }) {
+  const statCards = statConfigs[variant] ?? statConfigs.user;
 
   return (
-    <section>
-      <div>
-        <h3>Total Tickets</h3>
-        <p>{statistics ? statistics.total : ("You don't have any tickets yet!")}</p>
-      </div>
+    <section className={styles.statsGrid} aria-label="Ticket statistics">
+      {statCards.map((stat) => (
+        <article className={styles.statCard} key={stat.key}>
+          <p className={styles.statLabel}>{stat.label}</p>
 
-      <div>
-        <h3>Resolved Tickets</h3>
-        <p>{statistics ? statistics.resolved : ("You don't have any resolved tickets yet!")}</p>
-      </div>
-
-      <div>
-        <h3>Pending Tickets</h3>
-        <p>{statistics ? statistics.pending : ("You don't have any pending tickets yet!")}</p>
-      </div>
+          <h2 className={styles.statValue}>{statistics[stat.key] ?? 0}</h2>
+        </article>
+      ))}
     </section>
   );
 }

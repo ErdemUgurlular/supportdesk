@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { getTicketsForCurrentUser } from "@/lib/tickets-for-current-user";
+import { getTicketsForCurrentUser } from "@/lib/dal/tickets-for-current-user";
 
 export const dynamic = "force-dynamic";
 

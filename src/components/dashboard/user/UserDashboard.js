@@ -3,23 +3,28 @@ import TicketStatistics from "@/components/dashboard/TicketStatistics";
 import MyTickets from "@/components/dashboard/MyTickets";
 import ResolvedTickets from "@/components/dashboard/ResolvedTickets";
 
-export default function UserDashboard() {
-  const { user } = useAuth();
-
-  const { getTicketStatistics, getRecentTickets } = useTicket();
-
-  const statistics = getTicketStatistics(user.id);
-  const recentTickets = getRecentTickets(6);
-
+export default function UserDashboard({
+  user,
+  statistics,
+  activeTickets,
+  resolvedTickets,
+}) {
   return (
     <main>
-      <DashboardHeader />
+      <DashboardHeader user={user} />
 
-      <TicketStatistics />
+      <TicketStatistics statistics={statistics} variant="user" />
 
-      <MyTickets />
+      <MyTickets
+        mode="active"
+        tickets={activeTickets}
+        totalCount={statistics.active}
+      />
 
-      <ResolvedTickets />
+      <ResolvedTickets
+        tickets={resolvedTickets}
+        totalCount={statistics.resolved}
+      />
     </main>
   );
 }

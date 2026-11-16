@@ -1,14 +1,7 @@
-"use client";
-
-import { useAuth } from "@/hooks/useAuth";
-
-export default function DashboardHeader() {
-  const { name } = useAuth();
-
+export default function DashboardHeader({ user }) {
   return (
-    <>
-      <h1>Dashboard</h1>
-      <p>Welcome back, {name ? name : "User"}!</p>
-    </>
+    <header>
+      <h1>Welcome, {user.name}</h1>
+    </header>
   );
 }

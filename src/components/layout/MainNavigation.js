@@ -1,20 +1,22 @@
-"use client";
-
 import Link from "next/link";
 import NavLink from "./NavLink";
 
-import LogoutButton from "@/components/auth/LogoutButton";
+import LogoutButton from "@/components/layout/LogoutButton";
+import { getCurrentUser } from "@/lib/auth";
 import { navigationItems } from "@/lib/navigation-items";
-import { useAuth } from "@/hooks/useAuth";
 
 import styles from "./MainNavigation.module.css";
+import { Suspense } from "react";
 
-export default function MainNavigation() {
-  const { role, isAuthenticated, isLoading } = useAuth();
+async function MainNavigationContent(params) {
+  // Retrieve the authenticated user from the server.
+  const user = await getCurrentUser();
 
-  const links = isLoading
-    ? []
-    : (navigationItems[role] ?? navigationItems.guest);
+  // Determine the navigation role.
+  const role = user?.role ?? "guest";
+
+  // Retrieve role-specific navigation links.
+  const links = navigationItems[role] ?? navigationItems.guest;
 
   return (
     <header className={styles.header}>
@@ -32,14 +34,22 @@ export default function MainNavigation() {
               </li>
             ))}
 
-            {!isLoading && isAuthenticated && (
+            {user && (
               <li>
-                <LogoutButton className={styles.logoutButton}/>
+                <LogoutButton className={styles.logoutButton} />
               </li>
             )}
           </ul>
         </nav>
       </div>
     </header>
+  );
+}
+
+export default function MainNavigation() {
+  return (
+    <Suspense>
+      <MainNavigationContent />
+    </Suspense>
   );
 }

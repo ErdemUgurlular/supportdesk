@@ -1,10 +1,7 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useActionState } from "react";
 import Link from "next/link";
-
-import { useAuth } from "@/hooks/useAuth";
 
 import FormSubmit from "./FormSubmit";
 import styles from "./Form.module.css";
@@ -12,7 +9,6 @@ import styles from "./Form.module.css";
 const initialState = {
   message: null,
   type: null,
-  user: null,
 };
 
 export default function Form({
@@ -25,21 +21,7 @@ export default function Form({
   footerHref,
   footerLabel,
 }) {
-  const router = useRouter();
-
-  const { setAuthenticatedUser } = useAuth();
-
   const [state, formAction] = useActionState(action, initialState);
-
-  // Synchronize successful login with AuthContext.
-  useEffect(() => {
-    if (!state.user) {
-      return;
-    }
-
-    setAuthenticatedUser(state.user);
-    router.replace("/dashboard");
-  }, [state.user, setAuthenticatedUser, router]);
 
   return (
     <main className={styles.formPage}>
