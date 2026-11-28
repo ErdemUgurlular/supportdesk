@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 import { getCurrentUserData } from "@/lib/dal/dashboard";
 
@@ -8,14 +8,9 @@ import {
 } from "@/lib/admin-users";
 
 import UsersPageContent from "@/components/admin/users/UsersPageContent";
-import { Suspense } from "react";
 
 async function AdminUsersPageContent() {
   const currentUser = await getCurrentUserData();
-
-  if (!currentUser || currentUser.role !== "admin") {
-    redirect("/");
-  }
 
   const [usersData, stats] = await Promise.all([
     getCachedAdminUsers(),

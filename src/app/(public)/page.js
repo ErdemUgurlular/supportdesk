@@ -1,15 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 import { getCurrentUser } from "@/lib/auth";
-
 import styles from "./page.module.css";
-import { Suspense } from "react";
 
 const ALLOWED_ROLES = ["user", "agent", "admin"];
 
 async function HomePageContent() {
-  // getCurrentUser is already wrapped with React cache().
   const user = await getCurrentUser();
 
   // Redirect authenticated users to their dashboard.

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { cacheLife, cacheTag } from "next/cache";
+import { cacheLife, cacheTag, updateTag } from "next/cache";
 
 import pool from "@/lib/db";
 import { emailMayExist, rememberEmail } from "@/lib/email-bloom";
@@ -62,6 +62,9 @@ export async function createPendingUser({ fullName, email, passwordHash }) {
     [fullName.trim(), normalizedEmail, passwordHash],
   );
 
+  // Update the users cache for admin
+  updateTag("admin-users");
+
   // Update Bloom Filter after successful registration.
   rememberEmail(normalizedEmail);
 
@@ -99,10 +102,8 @@ export async function getUserByEmail(email) {
 async function getCachedUserProfileData(userId) {
   "use cache";
 
-  // Cache user profile for one hour.
   cacheLife("hours");
 
-  // Cache invalidation tags.
   cacheTag("users", `user:${userId}`);
 
   const result = await pool.query(
@@ -110,11 +111,11 @@ async function getCachedUserProfileData(userId) {
       SELECT
         id,
         full_name,
-        email
-      FROM public.users
-      WHERE id = $1
-        AND account_status = 'approved'
-      LIMIT 1
+        email,
+        account_status
+        FROM public.users
+        WHERE id = $1
+        LIMIT 1
     `,
     [userId],
   );
@@ -129,16 +130,17 @@ async function getCachedUserProfileData(userId) {
     id: user.id,
     name: user.full_name,
     email: user.email,
+    account_status: user.account_status,
   };
 }
 
 // =========================================
-// PUBLIC CACHED PROFILE FUNCTION
+// PUBLIC FUNCTION
 // =========================================
 
-export function getCachedUserProfile(userId) {
+export async function getCachedUserProfile(userId) {
   if (!userId) {
-    return Promise.resolve(null);
+    return null;
   }
 
   return getCachedUserProfileData(String(userId));

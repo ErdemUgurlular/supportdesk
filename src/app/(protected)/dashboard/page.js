@@ -1,11 +1,12 @@
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 import { getDashboardData } from "@/lib/dal/dashboard";
 
 import UserDashboard from "@/components/dashboard/user/UserDashboard";
 import AgentDashboard from "@/components/dashboard/agent/AgentDashboard";
 import AdminDashboard from "@/components/dashboard/admin/AdminDashboard";
-import { Suspense } from "react";
+
 
 async function DashboardPageContent() {
   // Retrieve request-cached dashboard data.

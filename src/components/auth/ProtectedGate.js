@@ -8,7 +8,7 @@ import MainNavigation from "@/components/layout/MainNavigation";
 
 const ALLOWED_ROLES = ["user", "agent", "admin"];
 
-async function ProtectedGateContent({ children }) {
+export default async function ProtectedGate({ children }) {
   // Ensure request-time rendering.
   await connection();
 
@@ -26,17 +26,9 @@ async function ProtectedGateContent({ children }) {
 
   // 3. Render protected content.
   return (
-    <>
+    <Suspense fallback={<p>Checking your session...</p>}>
       <MainNavigation />
       {children}
-    </>
-  );
-}
-
-export default function ProtectedGate({ children }) {
-  return (
-    <Suspense fallback={<p>Checking your session...</p>}>
-      <ProtectedGateContent>{children}</ProtectedGateContent>
-    </Suspense>
+     </Suspense>
   );
 }

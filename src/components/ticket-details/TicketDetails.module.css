@@ -1,0 +1,251 @@
+.page {
+  min-height: 100%;
+  padding: 2rem 1.5rem 3rem;
+  background: #f8fafc;
+}
+
+.container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.backLink {
+  display: inline-block;
+  margin-bottom: 1.5rem;
+  color: #64748b;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.backLink:hover {
+  color: #2563eb;
+}
+
+.pageHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.pageHeader h1 {
+  margin: 0.5rem 0;
+  color: #111827;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.pageHeader p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.ticketNumber {
+  color: #2563eb;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.detailsCard,
+.chatSection {
+  padding: 1.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.cardHeader,
+.chatHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.cardHeader h2,
+.chatHeader h2 {
+  margin: 0;
+  color: #111827;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.status_open {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+
+.status_in_progress {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.status_resolved {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.status_closed {
+  color: #475569;
+  background: #e2e8f0;
+}
+
+.priority_low {
+  color: #475569;
+  background: #f1f5f9;
+}
+
+.priority_medium {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+
+.priority_high {
+  color: #c2410c;
+  background: #ffedd5;
+}
+
+.priority_urgent {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.descriptionSection {
+  padding: 1.75rem 0;
+  margin-top: 1.5rem;
+  border-top: 1px solid #f1f5f9;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.descriptionSection h3 {
+  margin: 0 0 0.75rem;
+  color: #374151;
+  font-size: 0.9rem;
+}
+
+.description {
+  margin: 0;
+  color: #4b5563;
+  font-size: 0.95rem;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.metadata {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  padding-top: 1.5rem;
+}
+
+.metadata div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.metadata span {
+  color: #9ca3af;
+  font-size: 0.78rem;
+}
+
+.metadata strong {
+  color: #374151;
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.chatSection {
+  margin-top: 1.5rem;
+}
+
+.chatHeader {
+  margin-bottom: 1.5rem;
+}
+
+.chatHeader p {
+  margin: 0.4rem 0 0;
+  color: #9ca3af;
+  font-size: 0.85rem;
+}
+
+.commentCount {
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  color: #64748b;
+  background: #f1f5f9;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .metadata {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 1.25rem 1rem 2rem;
+  }
+
+  .pageHeader {
+    flex-direction: column;
+  }
+
+  .detailsCard,
+  .chatSection {
+    padding: 1.2rem;
+  }
+
+  .metadata {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem 0.75rem;
+  }
+}
+
+.headerActions {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .headerActions {
+    width: 100%;
+    flex-direction: column;
+  }
+}
+
+.statusControls {
+  padding-top: 1.5rem;
+  margin-top: 1.5rem;
+  border-top: 1px solid #f1f5f9;
+}

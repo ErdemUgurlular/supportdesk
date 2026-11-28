@@ -1,0 +1,109 @@
+.assignmentCard {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.header h3 {
+  margin: 0;
+  color: #111827;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.header p {
+  margin: 0.4rem 0 0;
+  color: #9ca3af;
+  font-size: 0.85rem;
+}
+
+.form {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.field label {
+  color: #374151;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.field select {
+  width: 100%;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  outline: none;
+  color: #374151;
+  background: #ffffff;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.field select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.submitButton {
+  padding: 0.75rem 1.1rem;
+  border: none;
+  border-radius: 8px;
+  color: #ffffff;
+  background: #2563eb;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.submitButton:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.submitButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.errorMessage,
+.successMessage {
+  margin: 0.9rem 0 0;
+  font-size: 0.85rem;
+}
+
+.errorMessage {
+  color: #dc2626;
+}
+
+.successMessage {
+  color: #15803d;
+}
+
+@media (max-width: 600px) {
+  .form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .submitButton {
+    width: 100%;
+  }
+}

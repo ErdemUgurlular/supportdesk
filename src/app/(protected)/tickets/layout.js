@@ -1,24 +1,22 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUserData } from "@/lib/dal/dashboard";
 
-export default async function TicketsLayout({ children }) {
-  const user = await getCurrentUser();
+async function TicketsLayoutContent({ children }) {
+  const user = await getCurrentUserData();
 
   if (!user) {
     redirect("/login");
   }
 
-  if (user.role === "admin") {
-    redirect("/admin/tickets");
-  }
+  return <>{children}</>;
+}
 
-  if (user.role === "agent") {
-    redirect("/assigned-tickets");
-  }
-
+export default async function TicketsLayout({ children }) {
   return (
-    <Suspense fallback={<p>Loading Tickets page...</p>}>{children}</Suspense>
+    <Suspense fallback={<p>Loading Tickets page...</p>}>
+      <TicketsLayoutContent children={children} />
+    </Suspense>
   );
 }
