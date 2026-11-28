@@ -3,6 +3,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
 import pool from "@/lib/db";
+import { VALID_ACCOUNT_STATUSES, VALID_ROLES } from "@/lib/authorization";
 
 // =========================================
 // CONSTANTS
@@ -11,9 +12,6 @@ import pool from "@/lib/db";
 const PAGE_SIZE = 10;
 const MAX_PAGE_SIZE = 50;
 
-const VALID_ROLES = ["user", "agent", "admin"];
-
-const VALID_STATUSES = ["pending", "approved", "rejected"];
 
 // =========================================
 // GET CACHED ADMIN USERS
@@ -39,7 +37,7 @@ export async function getCachedAdminUsers({
 
   const normalizedRole = VALID_ROLES.includes(role) ? role : "all";
 
-  const normalizedStatus = VALID_STATUSES.includes(status) ? status : "all";
+  const normalizedStatus = VALID_ACCOUNT_STATUSES.includes(status) ? status : "all";
 
   const currentPage = Math.max(1, Math.floor(Number(page) || 1));
 

@@ -1,10 +1,11 @@
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
 
 import { getTicketsForCurrentUser } from "@/lib/dal/tickets-for-current-user";
 
-export const dynamic = "force-dynamic";
-
 export async function GET(request) {
+  // This API requires an incoming HTTP request.
+  await connection();
+
   try {
     const { searchParams } = new URL(request.url);
 

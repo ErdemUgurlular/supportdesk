@@ -45,11 +45,15 @@ cd supportdesk
 
 npm install
 
-3. Configure environment variables
+3. Postgres Setup
+
+Run SupportDesk_database_setup.sql file in pgAdmin app
+
+4. Configure environment variables
 
 Create a .env.local file using .env.example as a template.
 
-4. Start the development server
+5. Start the development server
 
 npm run dev
 

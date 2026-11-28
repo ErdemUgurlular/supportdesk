@@ -7,7 +7,6 @@ import UserDashboard from "@/components/dashboard/user/UserDashboard";
 import AgentDashboard from "@/components/dashboard/agent/AgentDashboard";
 import AdminDashboard from "@/components/dashboard/admin/AdminDashboard";
 
-
 async function DashboardPageContent() {
   // Retrieve request-cached dashboard data.
   const data = await getDashboardData();
@@ -50,6 +49,8 @@ async function DashboardPageContent() {
       redirect("/");
   }
 }
+
+export const instant = false;
 
 export default async function DashboardPage() {
   return (

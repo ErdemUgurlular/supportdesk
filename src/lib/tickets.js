@@ -1,6 +1,7 @@
 import "server-only";
 
 import pool from "@/lib/db";
+import { isValidRole } from "@/lib/authorization";
 
 const PAGE_SIZE = 10;
 
@@ -63,7 +64,7 @@ export async function getTickets({
   // 1. AUTHORIZATION
   // =========================================
 
-  if (!userId || !["user", "agent", "admin"].includes(role)) {
+  if (!userId || !isValidRole(role)) {
     throw new Error("Unauthorized");
   }
 

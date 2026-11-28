@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { createSession, deleteSession } from "@/lib/auth";
+import { isApprovedAccountStatus } from "@/lib/authorization";
 import { createPendingUser, getUserByEmail, emailExists } from "@/lib/users";
 
 // =========================================
@@ -140,7 +141,7 @@ export async function signIn(prevState, formData) {
   }
 
   // 4. Check account approval.
-  if (user.account_status !== "approved") {
+  if (!isApprovedAccountStatus(user.account_status)) {
     return {
       message: "Your account is awaiting administrator approval.",
       type: "error",
