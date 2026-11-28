@@ -1,0 +1,123 @@
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th {
+  padding: 0.9rem 1.5rem;
+  background: var(--table-header-background, #f9fafb);
+  color: var(--text-secondary, #777);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.table td {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--border-color, #eee);
+  font-size: 0.875rem;
+}
+
+.userInfo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.userInfo div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.userInfo strong {
+  font-weight: 600;
+}
+
+.userInfo span {
+  color: var(--text-secondary, #777);
+  font-size: 0.8rem;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--avatar-background, #e5e7eb);
+  color: var(--avatar-color, #374151);
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.65rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.pending {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.approved {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.rejected {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.role_user {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.role_agent {
+  background: #f5f3ff;
+  color: #6d28d9;
+}
+
+.role_admin {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 3rem 1rem;
+  text-align: center;
+}
+
+.emptyState h3 {
+  font-size: 1rem;
+}
+
+.emptyState p {
+  color: var(--text-secondary, #777);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 600px) {
+  .table th,
+  .table td {
+    padding: 0.85rem 1rem;
+  }
+}

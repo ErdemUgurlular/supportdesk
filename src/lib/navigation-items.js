@@ -12,12 +12,11 @@ export const navigationItems = {
   agent: [
     { label: "Dashboard", href: "/dashboard" },
     { label: "Assigned Tickets", href: "/assigned-tickets" },
-    { label: "All Tickets", href: "/tickets" },
   ],
 
   admin: [
     { label: "Dashboard", href: "/dashboard" },
-    { label: "All Tickets", href: "/tickets" },
+    { label: "All Tickets", href: "/admin/tickets" },
     { label: "Manage Users", href: "/admin/users" },
     { label: "Reports", href: "/admin/reports" },
   ],

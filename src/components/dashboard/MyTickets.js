@@ -1,10 +1,4 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-
-import { useAuth } from "@/hooks/useAuth";
-import { useTicket } from "@/hooks/useTicket";
 
 import styles from "./TicketSection.module.css";
 
@@ -14,30 +8,38 @@ const pageConfig = {
     description: "Track the progress of your support requests.",
     emptyTitle: "No active tickets",
     emptyMessage: "You don't have any unresolved tickets.",
+    viewAllHref: "/tickets",
+    viewAllLabel: "View My Tickets",
     showCreateButton: true,
   },
 
   mine: {
-    title: "My Tickets",
-    description: "All support tickets submitted by you.",
+    title: "My Recent Tickets",
+    description: "Your latest support requests.",
     emptyTitle: "No tickets yet",
     emptyMessage: "You haven't submitted any support tickets.",
+    viewAllHref: "/tickets",
+    viewAllLabel: "View All Tickets",
     showCreateButton: true,
   },
 
   assigned: {
     title: "Assigned Tickets",
-    description: "Manage the tickets assigned to you.",
+    description: "Recently assigned support requests.",
     emptyTitle: "No assigned tickets",
     emptyMessage: "You currently have no tickets assigned to you.",
+    viewAllHref: "/assigned-tickets",
+    viewAllLabel: "View All Assigned Tickets",
     showCreateButton: false,
   },
 
   all: {
-    title: "All Tickets",
-    description: "Browse and manage support tickets across the system.",
+    title: "Recent Tickets",
+    description: "Latest support requests across the system.",
     emptyTitle: "No tickets available",
     emptyMessage: "There are no support tickets in the system yet.",
+    viewAllHref: "/tickets",
+    viewAllLabel: "Manage Tickets",
     showCreateButton: false,
   },
 };
@@ -56,60 +58,24 @@ function normalizeStatus(status) {
   return String(status ?? "unknown")
     .toLowerCase()
     .trim()
-    .replace(/\s+/g, "-");
+    .replace(/[_\s]+/g, "-");
 }
 
 function formatStatus(status) {
   return String(status ?? "Unknown")
-    .replace(/-/g, " ")
+    .replace(/[_-]+/g, " ")
     .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
-export default function MyTickets({ mode = "active" }) {
-  const { user } = useAuth();
-
-  const {
-    tickets: allTickets,
-    getUserTickets,
-    getActiveTickets,
-    getAssignedTickets,
-    filterTicketList,
-    isLoading,
-    error,
-  } = useTicket();
-
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-
+export default function MyTickets({
+  mode = "active",
+  tickets = [],
+  totalCount = tickets.length,
+}) {
   const config = pageConfig[mode] ?? pageConfig.active;
 
-  // Select the appropriate ticket collection
-  let sourceTickets = [];
-
-  switch (mode) {
-    case "mine":
-      sourceTickets = getUserTickets(user?.id);
-      break;
-
-    case "assigned":
-      sourceTickets = getAssignedTickets(user?.id);
-      break;
-
-    case "all":
-      sourceTickets = allTickets;
-      break;
-
-    case "active":
-    default:
-      sourceTickets = getActiveTickets(user?.id);
-      break;
-  }
-
-  // Apply search and status filters through useTicket
-  const displayedTickets = filterTicketList(sourceTickets, {
-    status: statusFilter,
-    search: searchQuery,
-  });
+  // Tickets are already sorted and filtered by the server.
+  const previewTickets = tickets.slice(0, 6);
 
   return (
     <section className={styles.section}>
@@ -119,138 +85,88 @@ export default function MyTickets({ mode = "active" }) {
           <p>{config.description}</p>
         </div>
 
-        {config.showCreateButton && (
-          <Link href="/tickets/new" className={styles.createLink}>
-            + Create Ticket
-          </Link>
-        )}
+        <div>
+          {config.showCreateButton && (
+            <Link href="/tickets/new" className={styles.createLink}>
+              + Create Ticket
+            </Link>
+          )}
+        </div>
       </div>
 
-      {!isLoading && !error && (
-        <div className={styles.ticketControls}>
-          <input
-            type="search"
-            placeholder="Search tickets..."
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            className={styles.searchInput}
-          />
-
-          <select
-            value={statusFilter}
-            onChange={(event) => setStatusFilter(event.target.value)}
-            className={styles.statusSelect}
-          >
-            <option value="all">All Statuses</option>
-            <option value="open">Open</option>
-            <option value="in-progress">In Progress</option>
-            <option value="pending">Pending</option>
-            <option value="resolved">Resolved</option>
-          </select>
-        </div>
-      )}
-
-      {isLoading ? (
-        <p className={styles.message}>Loading tickets...</p>
-      ) : error ? (
-        <p className={styles.error}>
-          Unable to load tickets. Please try again later.
-        </p>
-      ) : displayedTickets.length === 0 ? (
+      {previewTickets.length === 0 ? (
         <div className={styles.emptyState}>
-          <h3>
-            {sourceTickets.length === 0
-              ? config.emptyTitle
-              : "No matching tickets"}
-          </h3>
+          <h3>{config.emptyTitle}</h3>
+          <p>{config.emptyMessage}</p>
 
-          <p>
-            {sourceTickets.length === 0
-              ? config.emptyMessage
-              : "Try changing your search or status filter."}
-          </p>
-
-          {config.showCreateButton && sourceTickets.length === 0 && (
+          {config.showCreateButton && (
             <Link href="/tickets/new" className={styles.createLink}>
               Create Ticket
             </Link>
           )}
         </div>
       ) : (
-        <div className={styles.ticketList}>
-          {displayedTickets.map((ticket) => {
-            const ticketId = ticket._id ?? ticket.id;
-            const status = normalizeStatus(ticket.status);
+        <>
+          <div className={styles.ticketList}>
+            {previewTickets.map((ticket) => {
+              const status = normalizeStatus(ticket.status);
 
-            return (
-              <article
-                key={ticketId ?? ticket.ticketNumber}
-                className={styles.ticketCard}
-              >
-                <div className={styles.ticketContent}>
-                  <div className={styles.ticketHeading}>
-                    <h3>
-                      {ticket.title ?? "Untitled Ticket"}
-                    </h3>
+              const statusClass = {
+                open: "statusOpen",
+                "in-progress": "statusInProgress",
+                resolved: "statusResolved",
+                closed: "statusClosed",
+              }[status];
 
-                    <span
-                      className={`${styles.status} ${
-                        styles[
-                          status === "in-progress"
-                            ? "statusInProgress"
-                            : status === "open"
-                              ? "statusOpen"
-                              : status === "pending"
-                                ? "statusPending"
-                                : status === "resolved"
-                                  ? "statusResolved"
-                                  : "statusDefault"
-                        ]
-                      }`}
-                    >
-                      {formatStatus(ticket.status)}
-                    </span>
-                  </div>
+              return (
+                <article key={ticket.id} className={styles.ticketCard}>
+                  <div className={styles.ticketContent}>
+                    <div className={styles.ticketHeading}>
+                      <h3>{ticket.title ?? "Untitled Ticket"}</h3>
 
-                  {ticket.description && (
-                    <p className={styles.description}>
-                      {ticket.description}
-                    </p>
-                  )}
-
-                  <div className={styles.ticketMeta}>
-                    <span>
-                      ID: {ticket.ticketNumber ?? String(ticketId ?? "").slice(-6)}
-                    </span>
-
-                    <span>
-                      Priority: {ticket.priority ?? "Normal"}
-                    </span>
-
-                    <span>
-                      Created: {formatDate(ticket.createdAt)}
-                    </span>
-
-                    {mode === "all" && ticket.assignedToName && (
-                      <span>
-                        Assigned to: {ticket.assignedToName}
+                      <span
+                        className={`${styles.status} ${
+                          styles[statusClass] ?? styles.statusDefault
+                        }`}
+                      >
+                        {formatStatus(ticket.status)}
                       </span>
-                    )}
-                  </div>
-                </div>
+                    </div>
 
-                {ticketId && (
+                    <div className={styles.ticketMeta}>
+                      <span>ID: {ticket.id}</span>
+
+                      <span>Priority: {ticket.priority ?? "Normal"}</span>
+
+                      <span>Created: {formatDate(ticket.createdAt)}</span>
+
+                      {mode === "all" && ticket.assignedTo?.name && (
+                        <span>Assigned to: {ticket.assignedTo.name}</span>
+                      )}
+                    </div>
+                  </div>
+
                   <Link
-                    href={`/tickets/${ticketId}`}
+                    href={`/tickets/${ticket.id}`}
                     className={styles.detailsLink}
                   >
                     View Details →
                   </Link>
-                )}
-              </article>
-            );
-          })}
-        </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <div className={styles.sectionFooter}>
+            <span>
+              Showing {previewTickets.length} of {totalCount} tickets
+            </span>
+
+            <Link href={config.viewAllHref} className={styles.detailsLink}>
+              {config.viewAllLabel} →
+            </Link>
+          </div>
+        </>
       )}
     </section>
   );

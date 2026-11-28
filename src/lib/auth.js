@@ -1,6 +1,5 @@
 import "server-only";
 
-import { cache } from "react";
 import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 
@@ -154,7 +153,7 @@ export async function deleteSession() {
 // GET SESSION USER
 // =========================================
 
-export const getCurrentUser = cache(async () => {
+export const getCurrentUser = async () => {
   const cookieStore = await cookies();
 
   const accessToken = cookieStore.get(ACCESS_COOKIE)?.value;
@@ -198,6 +197,7 @@ export const getCurrentUser = cache(async () => {
             name: result.rows[0].full_name,
             email: result.rows[0].email,
             role: result.rows[0].role,
+            account_status: result.rows[0].account_status,
           };
         }
       }
@@ -218,17 +218,18 @@ export const getCurrentUser = cache(async () => {
   const result = await pool.query(
     `
       SELECT
-        u.id,
-        u.full_name,
-        u.email,
-        u.role
+      u.id,
+      u.full_name,
+      u.email,
+      u.role,
+      u.account_status
       FROM public.user_sessions s
       JOIN public.users u ON u.id = s.user_id
       WHERE s.refresh_token_hash = $1
-        AND s.revoked_at IS NULL
-        AND s.expires_at > CURRENT_TIMESTAMP
-        AND s.absolute_expires_at > CURRENT_TIMESTAMP
-        AND u.account_status = 'approved'
+      AND s.revoked_at IS NULL
+      AND s.expires_at > CURRENT_TIMESTAMP
+      AND s.absolute_expires_at > CURRENT_TIMESTAMP
+      AND u.account_status = 'approved'
       LIMIT 1
     `,
     [hashRefreshToken(refreshToken)],
@@ -245,5 +246,6 @@ export const getCurrentUser = cache(async () => {
     name: user.full_name,
     email: user.email,
     role: user.role,
+    account_status: user.account_status,
   };
-});
+};

@@ -1,0 +1,155 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 150px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.actions button,
+.actions select {
+  padding: 0.45rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.actions select {
+  border-color: var(--border-color, #ddd);
+  background: var(--card-background, #fff);
+  color: inherit;
+}
+
+.approveButton {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.rejectButton {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.confirmButton {
+  background: var(--primary-color, #2563eb);
+  color: white;
+}
+
+.cancelButton {
+  border: 1px solid var(--border-color, #ddd);
+  background: transparent;
+  color: inherit;
+}
+
+.actions button:disabled,
+.actions select:disabled,
+.dialogActions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.loading {
+  font-size: 0.75rem;
+  color: var(--text-secondary, #777);
+}
+
+.successMessage,
+.errorMessage {
+  font-size: 0.75rem;
+  max-width: 220px;
+}
+
+.successMessage {
+  color: #047857;
+}
+
+.errorMessage {
+  color: #b91c1c;
+}
+
+/* =========================================
+   CONFIRMATION DIALOG
+========================================= */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 1rem;
+  background: rgb(0 0 0 / 45%);
+}
+
+.dialog {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  min-width: 0;
+  padding: 1.5rem;
+
+  border: 1px solid var(--border-color, #ddd);
+  border-radius: 12px;
+
+  background: var(--card-background, #fff);
+  color: var(--text-color, #111827);
+
+  box-shadow: 0 15px 40px rgb(0 0 0 / 18%);
+}
+
+.dialog h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.15rem;
+}
+
+.dialog p {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+
+  color: var(--text-secondary, #777);
+  font-size: 0.9rem;
+  line-height: 1.6;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
+
+.dialogActions button {
+  padding: 0.65rem 1rem;
+  border-radius: 7px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.deleteButton {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca !important;
+}
+
+.deleteButton:hover {
+  background: #fee2e2;
+}

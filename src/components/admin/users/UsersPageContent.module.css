@@ -1,0 +1,176 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  width: 100%;
+  padding: 1.5rem 0;
+}
+
+.header h1 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.header p,
+.sectionHeader p {
+  color: var(--text-secondary, #777);
+  font-size: 0.9rem;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.statCard {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 12px;
+  background: var(--card-background, #fff);
+}
+
+.statIcon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--icon-background, #f3f4f6);
+  font-size: 1.3rem;
+}
+
+.statCard p {
+  color: var(--text-secondary, #777);
+  font-size: 0.85rem;
+}
+
+.statCard h3 {
+  font-size: 1.5rem;
+  margin-top: 0.25rem;
+}
+
+.usersSection {
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 12px;
+  background: var(--card-background, #fff);
+  overflow: hidden;
+}
+
+.sectionHeader {
+  padding: 1.5rem;
+}
+
+.sectionHeader h2 {
+  font-size: 1.15rem;
+  margin-bottom: 0.35rem;
+}
+
+.filters {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0 1.5rem 1.5rem;
+}
+
+.searchWrapper {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 180px;
+  border: 1px solid var(--border-color, #ddd);
+  border-radius: 8px;
+  padding: 0 0.75rem;
+}
+
+.searchIcon {
+  font-size: 1.4rem;
+  color: var(--text-secondary, #777);
+}
+
+.searchWrapper input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.7rem;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+}
+
+.filters select {
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--border-color, #ddd);
+  border-radius: 8px;
+  background: var(--card-background, #fff);
+  color: inherit;
+}
+
+.loading {
+  opacity: 0.5;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-top: 1px solid var(--border-color, #eee);
+  color: var(--text-secondary, #777);
+  font-size: 0.85rem;
+}
+
+.pagination div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.pagination button {
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--border-color, #ddd);
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    gap: 1.25rem;
+  }
+
+  .filters {
+    flex-direction: column;
+  }
+
+  .searchWrapper {
+    min-height: 42px;
+  }
+
+  .pagination {
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+}
+
+.fetchError {
+  padding: 0 1.5rem 1rem;
+  color: #b91c1c;
+  font-size: 0.85rem;
+}

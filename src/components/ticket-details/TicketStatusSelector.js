@@ -1,0 +1,94 @@
+"use client";
+
+import { useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+
+import styles from "./TicketStatusSelector.module.css";
+
+const STATUS_OPTIONS = [
+  { value: "open", label: "Open" },
+  { value: "in_progress", label: "In Progress" },
+  { value: "resolved", label: "Resolved" },
+  { value: "closed", label: "Closed" },
+];
+
+export default function TicketStatusSelector({ currentStatus, action }) {
+  const [selectedStatus, setSelectedStatus] = useState(currentStatus);
+  const [message, setMessage] = useState(null);
+  const [isPending, startTransition] = useTransition();
+
+  const router = useRouter();
+
+  // Synchronize the selected value when refreshed server data arrives.
+  useEffect(() => {
+    setSelectedStatus(currentStatus);
+  }, [currentStatus]);
+
+  function handleStatusChange(event) {
+    const nextStatus = event.target.value;
+    const previousStatus = selectedStatus;
+
+    if (nextStatus === previousStatus) {
+      return;
+    }
+
+    setSelectedStatus(nextStatus);
+    setMessage(null);
+
+    startTransition(async () => {
+      try {
+        const result = await action(nextStatus);
+
+        setMessage(result);
+
+        if (result.type === "success") {
+          router.refresh();
+        } else {
+          setSelectedStatus(previousStatus);
+        }
+      } catch (error) {
+        console.error("Ticket status update error:", error);
+
+        setSelectedStatus(previousStatus);
+
+        setMessage({
+          type: "error",
+          message: "Unable to update ticket status.",
+        });
+      }
+    });
+  }
+
+  return (
+    <div className={styles.container}>
+      <label htmlFor="ticket-status" className={styles.label}>
+        Change Ticket Status
+      </label>
+
+      <select
+        id="ticket-status"
+        className={styles.select}
+        value={selectedStatus}
+        onChange={handleStatusChange}
+        disabled={isPending}
+      >
+        {STATUS_OPTIONS.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+
+      {isPending && <p className={styles.pending}>Updating status...</p>}
+
+      {message && !isPending && (
+        <p
+          className={message.type === "success" ? styles.success : styles.error}
+          role="status"
+        >
+          {message.message}
+        </p>
+      )}
+    </div>
+  );
+}

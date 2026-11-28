@@ -1,43 +1,33 @@
-"use client";
+import { connection } from "next/server";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth";
 
-import { useAuth } from "@/hooks/useAuth";
+const ALLOWED_ROLES = ["user", "agent", "admin"];
+
+async function GuestOnlyContent({ children }) {
+  await connection();
+
+  const user = await getCurrentUser();
+
+  // Authenticated users shouldn't access guest-only pages.
+  if (user) {
+    if (ALLOWED_ROLES.includes(user.role)) {
+      redirect("/dashboard");
+    }
+
+    redirect("/");
+  }
+
+  // No authenticated user: render the public page.
+  return children;
+}
 
 export default function GuestOnly({ children }) {
-  const router = useRouter();
-
-  const { isAuthenticated, isLoading, authError, refreshUser } = useAuth();
-
-  // Redirect authenticated users away from public authentication pages.
-  useEffect(() => {
-    if (!isLoading && isAuthenticated) {
-      router.replace("/dashboard");
-    }
-  }, [isLoading, isAuthenticated, router]);
-
-  // Wait for session validation.
-  if (isLoading || isAuthenticated) {
-    return (
-      <main aria-live="polite">
-        <p>Checking your session...</p>
-      </main>
-    );
-  }
-
-  // Do not mistake a failed authentication check for a guest session.
-  if (authError) {
-    return (
-      <main>
-        <h2>Unable to verify your session.</h2>
-        <button type="button" onClick={() => refreshUser()}>
-          Try Again
-        </button>
-      </main>
-    );
-  }
-
-  // Render the public page for guests.
-  return children;
+  return (
+    <Suspense fallback={<p>Checking your session...</p>}>
+      <GuestOnlyContent>{children}</GuestOnlyContent>
+    </Suspense>
+  );
 }

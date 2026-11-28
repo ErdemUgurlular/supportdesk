@@ -11,7 +11,7 @@ export default function NavLink({ href, children }) {
 
   const isActive =
     pathname === href ||
-    (href !== "/" && pathname.startsWith(`${href}/`));
+    (href !== "/" && pathname.startsWith(`/${href}`));
 
   return (
     <Link

@@ -1,20 +1,25 @@
 import "server-only";
+
+import { cacheLife, cacheTag, updateTag } from "next/cache";
+
 import pool from "@/lib/db";
 import { emailMayExist, rememberEmail } from "@/lib/email-bloom";
 
-// Check whether an email already exists.
+// =========================================
+// EMAIL EXISTENCE
+// =========================================
+
 export async function emailExists(email) {
   const normalizedEmail = email.trim().toLowerCase();
 
-  // Step 1: Bloom Filter check
+  // Step 1: Bloom Filter check.
   const mightExist = await emailMayExist(normalizedEmail);
 
-  // Definitely not in the filter.
   if (!mightExist) {
     return false;
   }
 
-  // Step 2: Exact PostgreSQL check
+  // Step 2: Exact PostgreSQL check.
   const result = await pool.query(
     `
       SELECT EXISTS (
@@ -28,8 +33,11 @@ export async function emailExists(email) {
 
   return result.rows[0].email_exists;
 }
-// Register a new account.
-// Public registration always creates a pending user.
+
+// =========================================
+// CREATE PENDING USER
+// =========================================
+
 export async function createPendingUser({ fullName, email, passwordHash }) {
   const normalizedEmail = email.trim().toLowerCase();
 
@@ -54,13 +62,19 @@ export async function createPendingUser({ fullName, email, passwordHash }) {
     [fullName.trim(), normalizedEmail, passwordHash],
   );
 
+  // Update the users cache for admin
+  updateTag("admin-users");
+
   // Update Bloom Filter after successful registration.
   rememberEmail(normalizedEmail);
 
   return result.rows[0];
 }
 
-// Retrieve an account using its email address.
+// =========================================
+// GET USER BY EMAIL
+// =========================================
+
 export async function getUserByEmail(email) {
   const result = await pool.query(
     `
@@ -79,4 +93,55 @@ export async function getUserByEmail(email) {
   );
 
   return result.rows[0] || null;
+}
+
+// =========================================
+// CACHED USER PROFILE
+// =========================================
+
+async function getCachedUserProfileData(userId) {
+  "use cache";
+
+  cacheLife("hours");
+
+  cacheTag("users", `user:${userId}`);
+
+  const result = await pool.query(
+    `
+      SELECT
+        id,
+        full_name,
+        email,
+        account_status
+        FROM public.users
+        WHERE id = $1
+        LIMIT 1
+    `,
+    [userId],
+  );
+
+  const user = result.rows[0];
+
+  if (!user) {
+    return null;
+  }
+
+  return {
+    id: user.id,
+    name: user.full_name,
+    email: user.email,
+    account_status: user.account_status,
+  };
+}
+
+// =========================================
+// PUBLIC FUNCTION
+// =========================================
+
+export async function getCachedUserProfile(userId) {
+  if (!userId) {
+    return null;
+  }
+
+  return getCachedUserProfileData(String(userId));
 }

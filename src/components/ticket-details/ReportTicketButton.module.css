@@ -1,0 +1,52 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.reportButton {
+  padding: 0.7rem 1rem;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  color: #b91c1c;
+  background: #fff7f7;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.reportButton:hover:not(:disabled) {
+  background: #fee2e2;
+  border-color: #fca5a5;
+}
+
+.reportButton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.reported {
+  color: #15803d;
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+}
+
+.successMessage,
+.errorMessage {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.successMessage {
+  color: #15803d;
+}
+
+.errorMessage {
+  color: #dc2626;
+}

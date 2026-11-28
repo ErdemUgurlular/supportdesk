@@ -1,10 +1,4 @@
-
-"use client";
-
 import Link from "next/link";
-
-import { useAuth } from "@/hooks/useAuth";
-import { useTicket } from "@/hooks/useTicket";
 
 import styles from "./TicketSection.module.css";
 
@@ -18,12 +12,11 @@ function formatDate(date) {
   });
 }
 
-export default function ResolvedTickets() {
-  const { user } = useAuth();
-
-  const { getTicketsByStatus, isLoading, error } = useTicket();
-
-  const tickets = getTicketsByStatus(user?.id, "resolved");
+export default function ResolvedTickets({
+  tickets = [],
+  totalCount = tickets.length,
+}) {
+  const previewTickets = tickets.slice(0, 6);
 
   return (
     <section className={styles.section}>
@@ -33,42 +26,22 @@ export default function ResolvedTickets() {
           <p>Your successfully resolved support requests.</p>
         </div>
 
-        <span className={styles.resolvedCount}>
-          {tickets.length} Resolved
-        </span>
+        <span className={styles.resolvedCount}>{totalCount} Resolved</span>
       </div>
 
-      {isLoading ? (
-        <p className={styles.message}>Loading tickets...</p>
-      ) : error ? (
-        <p className={styles.error}>
-          Unable to load tickets.
-        </p>
-      ) : tickets.length === 0 ? (
+      {previewTickets.length === 0 ? (
         <div className={styles.emptyState}>
           <h3>No resolved tickets yet</h3>
-          <p>
-            Your resolved support requests will appear here.
-          </p>
+          <p>Your resolved support requests will appear here.</p>
         </div>
       ) : (
-        <div className={styles.ticketList}>
-          {tickets.map((ticket) => {
-            const ticketId = ticket._id ?? ticket.id;
-
-            const resolutionDate = ticket.resolvedAt;
-            const fallbackDate = ticket.updatedAt;
-
-            return (
-              <article
-                key={ticketId}
-                className={styles.ticketCard}
-              >
+        <>
+          <div className={styles.ticketList}>
+            {previewTickets.map((ticket) => (
+              <article key={ticket.id} className={styles.ticketCard}>
                 <div className={styles.ticketContent}>
                   <div className={styles.ticketHeading}>
-                    <h3>
-                      {ticket.title ?? "Untitled Ticket"}
-                    </h3>
+                    <h3>{ticket.title ?? "Untitled Ticket"}</h3>
 
                     <span
                       className={`${styles.status} ${styles.statusResolved}`}
@@ -78,36 +51,41 @@ export default function ResolvedTickets() {
                   </div>
 
                   {ticket.description && (
-                    <p className={styles.description}>
-                      {ticket.description}
-                    </p>
+                    <p className={styles.description}>{ticket.description}</p>
                   )}
 
                   <div className={styles.ticketMeta}>
-                    <span>
-                      ID: {ticket.ticketNumber ?? String(ticketId).slice(-6)}
-                    </span>
+                    <span>ID: {ticket.id}</span>
 
-                    <span>
-                      {resolutionDate
-                        ? `Resolved: ${formatDate(resolutionDate)}`
-                        : `Last updated: ${formatDate(fallbackDate)}`}
-                    </span>
+                    <span>Priority: {ticket.priority ?? "Normal"}</span>
+
+                    <span>Last updated: {formatDate(ticket.updatedAt)}</span>
                   </div>
                 </div>
 
-                {ticketId && (
-                  <Link
-                    href={`/tickets/${ticketId}`}
-                    className={styles.detailsLink}
-                  >
-                    View Details →
-                  </Link>
-                )}
+                <Link
+                  href={`/tickets/${ticket.id}`}
+                  className={styles.detailsLink}
+                >
+                  View Details →
+                </Link>
               </article>
-            );
-          })}
-        </div>
+            ))}
+          </div>
+
+          <div className={styles.sectionFooter}>
+            <span>
+              Showing {previewTickets.length} of {totalCount} resolved tickets
+            </span>
+
+            <Link
+              href="/tickets?status=resolved"
+              className={styles.detailsLink}
+            >
+              View Resolved Tickets →
+            </Link>
+          </div>
+        </>
       )}
     </section>
   );

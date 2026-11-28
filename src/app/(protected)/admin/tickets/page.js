@@ -1,28 +1,42 @@
-import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { getCurrentUser } from "@/lib/auth";
+import { getTicketsForCurrentUser } from "@/lib/dal/tickets-for-current-user";
+import { getFilteredTickets } from "@/lib/tickets/ticket-filters";
+
 import TicketsPageContent from "@/components/tickets/TicketsPageContent";
 
-export default async function AdminTicketsPage() {
-  // Authenticate.
-  const user = await getCurrentUser();
+async function AdminTicketsContent({ searchParams }) {
+  await connection();
 
-  if (!user) {
-    redirect("/login");
-  }
+  const result = await getTicketsForCurrentUser({
+    search: "",
+    status: "all",
+    priority: "all",
+    sort: "newest",
+    page: 1,
+    paginate: false,
+  });
 
-  // Authorize.
-  if (user.role !== "admin") {
-    redirect("/dashboard");
-  }
+  const { tickets, totalTickets, currentPage, totalPages } =
+    await getFilteredTickets(result.tickets, searchParams);
 
   return (
+    <TicketsPageContent
+      heading="All Support Tickets"
+      description="View, filter and monitor all SupportDesk tickets."
+      tickets={tickets}
+      totalTickets={totalTickets}
+      currentPage={currentPage}
+      totalPages={totalPages}
+    />
+  );
+}
+
+export default function AdminTicketsPage({ searchParams }) {
+  return (
     <Suspense fallback={<p>Loading tickets...</p>}>
-      <TicketsPageContent
-        heading="All Support Tickets"
-        description="View, filter and monitor all SupportDesk tickets."
-      />
+      <AdminTicketsContent searchParams={searchParams} />
     </Suspense>
   );
 }
