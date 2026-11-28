@@ -1,31 +1,25 @@
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
 
 import { getCurrentUser } from "@/lib/auth";
+import { canAccessAdminArea } from "@/lib/authorization";
 
-async function AdminOnlyContent({ children }) {
+export default async function AdminOnly({ children }) {
+  // Ensure request-time rendering.
   await connection();
 
   const user = await getCurrentUser();
 
-  // Authentication check.
+  // 1. Authentication check.
   if (!user) {
     redirect("/login");
   }
 
-  // Authorization check.
-  if (user.role !== "admin") {
+  // 2. Authorization check.
+  if (!canAccessAdminArea(user)) {
     redirect("/dashboard");
   }
 
+  // 3. Render administrator content.
   return children;
-}
-
-export default function AdminOnly({ children }) {
-  return (
-    <Suspense fallback={<p>Verifying permissions...</p>}>
-      <AdminOnlyContent>{children}</AdminOnlyContent>
-    </Suspense>
-  );
 }

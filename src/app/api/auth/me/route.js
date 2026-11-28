@@ -1,8 +1,11 @@
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
 
 import { getCurrentUser } from "@/lib/auth";
 
 export async function GET() {
+  // Authentication requires request-specific cookies.
+  await connection();
+
   try {
     const user = await getCurrentUser();
 

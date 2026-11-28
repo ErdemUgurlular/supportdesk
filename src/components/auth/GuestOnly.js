@@ -3,8 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { getCurrentUser } from "@/lib/auth";
-
-const ALLOWED_ROLES = ["user", "agent", "admin"];
+import { canAccessProtectedRoutes } from "@/lib/authorization";
 
 async function GuestOnlyContent({ children }) {
   await connection();
@@ -13,7 +12,7 @@ async function GuestOnlyContent({ children }) {
 
   // Authenticated users shouldn't access guest-only pages.
   if (user) {
-    if (ALLOWED_ROLES.includes(user.role)) {
+    if (canAccessProtectedRoutes(user)) {
       redirect("/dashboard");
     }
 

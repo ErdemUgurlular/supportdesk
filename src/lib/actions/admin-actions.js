@@ -3,6 +3,7 @@
 import { updateTag } from "next/cache";
 
 import pool from "@/lib/db";
+import { canAccessAdminArea, VALID_ROLES } from "@/lib/authorization";
 
 import { getCurrentUserData } from "@/lib/dal/dashboard";
 
@@ -14,8 +15,6 @@ import {
 // =========================================
 // CONSTANTS
 // =========================================
-
-const ALLOWED_ROLES = ["user", "agent", "admin"];
 
 const ALLOWED_STATUSES = ["approved", "rejected"];
 
@@ -30,7 +29,7 @@ const ADMIN_LOCK_ID = 73190421;
 async function requireAdmin() {
   const currentUser = await getCurrentUserData();
 
-  if (!currentUser || currentUser.role !== "admin") {
+  if (!canAccessAdminArea(currentUser)) {
     throw new Error("You are not authorized to perform this action.");
   }
 
@@ -223,7 +222,7 @@ export async function updateUserRole(userId, role) {
 
   const id = validateUserId(userId);
 
-  if (!ALLOWED_ROLES.includes(role)) {
+  if (!VALID_ROLES.includes(role)) {
     throw new Error("Invalid user role.");
   }
 
