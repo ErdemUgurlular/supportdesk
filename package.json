@@ -8,6 +8,8 @@
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
     "db:cleanup:sessions": "node scripts/cleanup-sessions.mjs",
+    "db:cleanup:rate-limits": "node scripts/cleanup-rate-limit.mjs",
+    "db:cleanup": "npm run db:cleanup:sessions && npm run db:cleanup:rate-limits",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
