@@ -5,9 +5,15 @@
 -- Run this script in pgAdmin's Query Tool while connected to the
 -- SupportDesk database.
 --
--- Sections 1-6 create the application schema.
--- Section 7 is an OPTIONAL one-time first-admin promotion.
--- Section 8 is OPTIONAL sample ticket data.
+-- Sections 1-8 create the application schema,
+-- constraints, indexes and triggers.
+--
+-- Section 9 contains optional first-admin promotion
+-- and sample ticket data.
+--
+-- Execute the schema sections first.
+-- Register and approve an administrator account
+-- before inserting optional sample tickets.
 --
 -- IMPORTANT:
 -- 1. Replace the email in Section 7 before running that section.
