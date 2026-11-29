@@ -85,8 +85,8 @@ jobs:
           DB_USER=$DB_USER
           DB_PASSWORD=$DB_PASSWORD
           SESSION_SECRET=$SESSION_SECRET
+          RATE_LIMIT_SECRET=$RATE_LIMIT_SECRET
           EOF
-          RATE_LIMIT_SECRET=supportdesk_ci_only_rate_limit_secret
 
       # 5. Initialize the PostgreSQL schema.
       - name: Initialize test database
