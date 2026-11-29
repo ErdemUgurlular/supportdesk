@@ -10,13 +10,13 @@ async function TicketsLayoutContent({ children }) {
     redirect("/login");
   }
 
-  return <>{children}</>;
+  return children;
 }
 
-export default async function TicketsLayout({ children }) {
+export default function TicketsLayout({ children }) {
   return (
     <Suspense fallback={<p>Loading Tickets page...</p>}>
-      <TicketsLayoutContent children={children} />
+      <TicketsLayoutContent>{children}</TicketsLayoutContent>
     </Suspense>
   );
 }

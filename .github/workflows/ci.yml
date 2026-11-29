@@ -53,6 +53,7 @@ jobs:
       DB_PASSWORD: supportdesk_ci_password
 
       SESSION_SECRET: supportdesk_ci_only_session_secret_2026
+      RATE_LIMIT_SECRET: supportdesk_ci_only_rate_limit_secret
 
     steps:
       # 1. Download repository files.
@@ -70,6 +71,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      #3.1 Run ESLint after installing dependencies
+      - name: Run ESLint
+        run: npm run lint
+
       # 4. Generate the isolated test environment file.
       - name: Create test environment
         run: |
@@ -81,6 +86,7 @@ jobs:
           DB_PASSWORD=$DB_PASSWORD
           SESSION_SECRET=$SESSION_SECRET
           EOF
+          RATE_LIMIT_SECRET=supportdesk_ci_only_rate_limit_secret
 
       # 5. Initialize the PostgreSQL schema.
       - name: Initialize test database

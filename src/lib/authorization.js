@@ -33,3 +33,13 @@ export function canAccessAdminArea(user) {
 export function isApprovedAccountStatus(status) {
   return status === "approved";
 }
+
+// =========================================
+// MODE BY ACCOUNT ROLE
+// =========================================
+
+export const TICKET_MODE_BY_ROLE = Object.freeze({
+  user: "mine",
+  agent: "assigned",
+  admin: "all",
+});

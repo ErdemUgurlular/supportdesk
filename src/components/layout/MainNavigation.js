@@ -8,7 +8,7 @@ import { navigationItems } from "@/lib/navigation-items";
 import styles from "./MainNavigation.module.css";
 import { Suspense } from "react";
 
-async function MainNavigationContent(params) {
+async function MainNavigationContent() {
   // Retrieve the authenticated user from the server.
   const user = await getCurrentUser();
 

@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { formatDate } from "@/lib/formatters";
+
 import TicketChat from "./TicketChat";
 import DeleteTicketButton from "./DeleteTicketButton";
 import AgentAssignment from "./AgentAssignment";
@@ -21,13 +23,6 @@ const PRIORITY_LABELS = {
   high: "High",
   urgent: "Urgent",
 };
-
-function formatDate(value) {
-  return new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
-}
 
 export default function TicketDetails({
   ticket,

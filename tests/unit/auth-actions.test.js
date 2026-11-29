@@ -9,6 +9,8 @@ const mocks = vi.hoisted(() => ({
   createPendingUser: vi.fn(),
   getUserByEmail: vi.fn(),
   emailExists: vi.fn(),
+  checkAuthRateLimit: vi.fn(),
+  getRateLimitMessage: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -31,7 +33,12 @@ vi.mock("@/lib/users", () => ({
   emailExists: mocks.emailExists,
 }));
 
-import { signIn } from "../../src/lib/actions/auth-actions.js";
+vi.mock("@/lib/rate-limit", () => ({
+  checkAuthRateLimit: mocks.checkAuthRateLimit,
+  getRateLimitMessage: mocks.getRateLimitMessage,
+}));
+
+import { signIn, signUp } from "../../src/lib/actions/auth-actions.js";
 
 function makeFormData(values = {}) {
   return {
@@ -56,11 +63,24 @@ const approvedUser = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+
+  mocks.checkAuthRateLimit.mockResolvedValue({
+    allowed: true,
+    remaining: 4,
+    retryAfter: 900,
+  });
+
+  mocks.getRateLimitMessage.mockReturnValue(
+    "Too many attempts. Please try again in 15 minutes.",
+  );
 });
 
 describe("signIn", () => {
   it("requires both email and password", async () => {
-    const result = await signIn(null, makeFormData({ email: "person@example.com" }));
+    const result = await signIn(
+      null,
+      makeFormData({ email: "person@example.com" }),
+    );
 
     expect(result).toEqual({
       message: "Please enter your email and password.",
@@ -68,6 +88,55 @@ describe("signIn", () => {
     });
     expect(mocks.getUserByEmail).not.toHaveBeenCalled();
     expect(mocks.createSession).not.toHaveBeenCalled();
+  });
+
+  it("blocks sign-in when the rate limit is exceeded", async () => {
+    mocks.checkAuthRateLimit.mockResolvedValueOnce({
+      allowed: false,
+      remaining: 0,
+      retryAfter: 900,
+    });
+
+    const result = await signIn(null, makeFormData(credentials));
+
+    expect(mocks.checkAuthRateLimit).toHaveBeenCalledWith(
+      "signIn",
+      "person@example.com",
+    );
+
+    expect(result).toEqual({
+      message: "Too many attempts. Please try again in 15 minutes.",
+      type: "error",
+    });
+
+    expect(mocks.getUserByEmail).not.toHaveBeenCalled();
+
+    expect(mocks.verifyPassword).not.toHaveBeenCalled();
+
+    expect(mocks.createSession).not.toHaveBeenCalled();
+  });
+
+  it("does not authenticate when rate limiting fails", async () => {
+    mocks.checkAuthRateLimit.mockRejectedValueOnce(
+      new Error("Database unavailable"),
+    );
+
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    try {
+      const result = await signIn(null, makeFormData(credentials));
+
+      expect(result).toEqual({
+        message: "Unable to sign in right now. Please try again later.",
+        type: "error",
+      });
+
+      expect(mocks.getUserByEmail).not.toHaveBeenCalled();
+
+      expect(mocks.createSession).not.toHaveBeenCalled();
+    } finally {
+      consoleSpy.mockRestore();
+    }
   });
 
   it("returns a generic error when the account does not exist", async () => {
@@ -135,5 +204,45 @@ describe("signIn", () => {
 
     expect(mocks.createSession).toHaveBeenCalledWith(approvedUser.id);
     expect(mocks.redirect).toHaveBeenCalledWith("/dashboard");
+  });
+
+  describe("signUp rate limiting", () => {
+    it("blocks registration when the rate limit is exceeded", async () => {
+      mocks.checkAuthRateLimit.mockResolvedValueOnce({
+        allowed: false,
+        remaining: 0,
+        retryAfter: 3600,
+      });
+
+      mocks.getRateLimitMessage.mockReturnValueOnce(
+        "Too many attempts. Please try again in 60 minutes.",
+      );
+
+      const result = await signUp(
+        null,
+        makeFormData({
+          name: "Test User",
+          email: "PERSON@EXAMPLE.COM",
+          password: "secure-password",
+        }),
+      );
+
+      expect(mocks.checkAuthRateLimit).toHaveBeenCalledWith(
+        "signUp",
+        "person@example.com",
+      );
+
+      expect(result).toEqual({
+        message: "Too many attempts. Please try again in 60 minutes.",
+        type: "error",
+        user: null,
+      });
+
+      expect(mocks.emailExists).not.toHaveBeenCalled();
+
+      expect(mocks.hashPassword).not.toHaveBeenCalled();
+
+      expect(mocks.createPendingUser).not.toHaveBeenCalled();
+    });
   });
 });

@@ -5,24 +5,7 @@ import { redirect } from "next/navigation";
 
 import pool from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-
-// =========================================
-// VALIDATE TICKET ID
-// =========================================
-
-function normalizeTicketId(value) {
-  const id = String(value ?? "").trim();
-
-  if (!/^[1-9]\d{0,18}$/.test(id)) {
-    return null;
-  }
-
-  if (BigInt(id) > 9223372036854775807n) {
-    return null;
-  }
-
-  return id;
-}
+import { normalizePositiveBigIntId as normalizeTicketId } from "@/lib/validation";
 
 // =========================================
 // CACHED TICKET DETAILS

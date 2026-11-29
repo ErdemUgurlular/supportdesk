@@ -5,7 +5,6 @@ import { randomBytes } from "node:crypto";
 import { jwtVerify } from "jose";
 
 import pool from "@/lib/db";
-import { getSessionSecret } from "@/lib/auth";
 
 import {
   ACCESS_COOKIE,
@@ -14,6 +13,7 @@ import {
   REFRESH_TTL_SECONDS,
   signAccessToken,
   hashRefreshToken,
+  getSessionSecret
 } from "@/lib/auth";
 
 const EARLY_REFRESH_SECONDS = 5 * 60;

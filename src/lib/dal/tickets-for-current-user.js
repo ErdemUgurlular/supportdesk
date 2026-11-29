@@ -2,12 +2,7 @@ import "server-only";
 
 import { getCurrentUser } from "@/lib/auth";
 import { getCachedTicketsForIdentity } from "@/lib/dal/cached-tickets";
-
-const modeByRole = {
-  user: "mine",
-  agent: "assigned",
-  admin: "all",
-};
+import { TICKET_MODE_BY_ROLE } from "@/lib/authorization";
 
 function getSingleValue(value) {
   return Array.isArray(value) ? value[0] : value;
@@ -45,7 +40,7 @@ export async function getTicketsForCurrentUser(filters = {}) {
   }
 
   // 2. Determine the authorized ticket scope.
-  const mode = modeByRole[user.role];
+  const mode = TICKET_MODE_BY_ROLE[user.role];
 
   if (!mode) {
     throw new Error("Forbidden");

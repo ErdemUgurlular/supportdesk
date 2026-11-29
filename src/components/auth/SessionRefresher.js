@@ -1,22 +1,35 @@
 "use client";
 
 import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 const REFRESH_INTERVAL = 10 * 60 * 1000;
 
 export default function SessionRefresher() {
+  const router = useRouter();
+
   useEffect(() => {
     let refreshing = false;
+    let disposed = false;
 
     async function refreshRequest() {
+      if (disposed) {
+        return;
+      }
+
       const response = await fetch("/api/auth/refresh", {
         method: "POST",
         credentials: "same-origin",
         cache: "no-store",
       });
 
+      if (disposed) {
+        return;
+      }
+
       if (response.status === 401) {
-        window.location.assign("/login");
+        router.replace("/login");
+        router.refresh();
         return;
       }
 
@@ -26,7 +39,7 @@ export default function SessionRefresher() {
     }
 
     async function refreshSession() {
-      if (refreshing || document.visibilityState !== "visible") {
+      if (disposed || refreshing || document.visibilityState !== "visible") {
         return;
       }
 
@@ -44,7 +57,9 @@ export default function SessionRefresher() {
           await refreshRequest();
         }
       } catch (error) {
-        console.error("Session refresh error:", error);
+        if (!disposed) {
+          console.error("Session refresh error:", error);
+        }
       } finally {
         refreshing = false;
       }
@@ -57,11 +72,13 @@ export default function SessionRefresher() {
     document.addEventListener("visibilitychange", refreshSession);
 
     return () => {
+      disposed = true;
+
       window.clearInterval(interval);
 
       document.removeEventListener("visibilitychange", refreshSession);
     };
-  }, []);
+  }, [router]);
 
   return null;
 }

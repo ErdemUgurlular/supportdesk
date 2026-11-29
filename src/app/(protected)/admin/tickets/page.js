@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { getTicketsForCurrentUser } from "@/lib/dal/tickets-for-current-user";
 import { getFilteredTickets } from "@/lib/tickets/ticket-filters";
 
-import TicketsPageContent from "@/components/tickets/TicketsPageContent";
+import TicketList from "@/components/tickets/TicketList";
 
 async function AdminTicketsContent({ searchParams }) {
   await connection();
@@ -22,7 +22,7 @@ async function AdminTicketsContent({ searchParams }) {
     await getFilteredTickets(result.tickets, searchParams);
 
   return (
-    <TicketsPageContent
+    <TicketList
       heading="All Support Tickets"
       description="View, filter and monitor all SupportDesk tickets."
       tickets={tickets}

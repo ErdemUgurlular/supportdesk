@@ -52,15 +52,20 @@ export default function TicketList({
 
   const [search, setSearch] = useState(urlSearch);
 
+  const [previousUrlSearch, setPreviousUrlSearch] = useState(urlSearch);
+
   const [isPending, startTransition] = useTransition();
 
   // =========================================
   // 2. SYNCHRONIZE SEARCH
   // =========================================
 
-  useEffect(() => {
+  // Synchronize the input when the URL changes,
+  // including browser back and forward navigation.
+  if (previousUrlSearch !== urlSearch) {
+    setPreviousUrlSearch(urlSearch);
     setSearch(urlSearch);
-  }, [urlSearch]);
+  }
 
   // =========================================
   // 3. UPDATE URL FILTERS

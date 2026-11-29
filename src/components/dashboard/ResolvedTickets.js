@@ -1,16 +1,8 @@
 import Link from "next/link";
 
+import { formatDate } from "@/lib/formatters";
+
 import styles from "./TicketSection.module.css";
-
-function formatDate(date) {
-  if (!date) return "Date unavailable";
-
-  return new Date(date).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
 
 export default function ResolvedTickets({
   tickets = [],
