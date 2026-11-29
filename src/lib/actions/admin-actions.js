@@ -61,14 +61,13 @@ function validateUserId(value) {
 // =========================================
 
 function invalidateUserManagement(userId) {
-  // Refresh the administrator's user list and statistics.
   updateTag("admin-users");
 
-  // Refresh the affected user's cached profile and dashboard.
   updateTag(`user:${userId}`);
   updateTag("users");
   updateTag("tickets");
   updateTag("ticket-reports");
+  updateTag("ticket-comments");
 }
 
 // =========================================
