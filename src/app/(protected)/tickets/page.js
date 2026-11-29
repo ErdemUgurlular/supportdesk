@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { getTicketsForCurrentUser } from "@/lib/dal/tickets-for-current-user";
 import { getFilteredTickets } from "@/lib/tickets/ticket-filters";
 
-import TicketsPageContent from "@/components/tickets/TicketsPageContent";
+import TicketList from "@/components/tickets/TicketList";
 
 async function TicketsContent({ searchParams }) {
   await connection();
@@ -21,7 +21,7 @@ async function TicketsContent({ searchParams }) {
     await getFilteredTickets(result.tickets, searchParams);
 
   return (
-    <TicketsPageContent
+    <TicketList
       heading="My Tickets"
       description="View and track your support requests."
       tickets={tickets}

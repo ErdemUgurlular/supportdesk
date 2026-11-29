@@ -1,5 +1,6 @@
 import UnreportTicketButton from "./UnreportTicketButton";
 import { unreportTicketAction } from "@/lib/actions/ticket-details-actions";
+import { formatDate } from "@/lib/formatters";
 
 import Link from "next/link";
 
@@ -18,13 +19,6 @@ const PRIORITY_LABELS = {
   high: "High",
   urgent: "Urgent",
 };
-
-function formatDate(value) {
-  return new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
-}
 
 export default function ReportedTickets({ tickets }) {
   return (

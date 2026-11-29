@@ -66,9 +66,9 @@ function invalidateUserManagement(userId) {
 
   // Refresh the affected user's cached profile and dashboard.
   updateTag(`user:${userId}`);
-
-  // Your dashboard DAL also uses this shared tag.
   updateTag("users");
+  updateTag("tickets");
+  updateTag("ticket-reports");
 }
 
 // =========================================

@@ -14,6 +14,10 @@ if (process.env.DB_TEST_NAME !== "supportdesk_test") {
   throw new Error('DB_TEST_NAME must be exactly "supportdesk_test".');
 }
 
+if (!process.env.RATE_LIMIT_SECRET) {
+  throw new Error("RATE_LIMIT_SECRET must be configured in .env.test.local.");
+}
+
 export default defineConfig({
   resolve: {
     alias: {

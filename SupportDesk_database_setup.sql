@@ -192,6 +192,23 @@ NOT NULL DEFAULT FALSE;
 CREATE INDEX IF NOT EXISTS tickets_report_status_idx
 ON public.tickets(report_status, updated_at DESC);
 
+-- =========================================
+-- AUTHENTICATION RATE LIMITING
+-- =========================================
+
+CREATE TABLE IF NOT EXISTS public.auth_rate_limits (
+    key_hash VARCHAR(64) PRIMARY KEY,
+
+    attempts INTEGER NOT NULL DEFAULT 1
+        CHECK (attempts > 0),
+
+    expires_at TIMESTAMPTZ NOT NULL
+);
+
+-- Supports efficient removal of expired counters.
+CREATE INDEX IF NOT EXISTS auth_rate_limits_expires_at_idx
+ON public.auth_rate_limits (expires_at);
+
 -- ============================================================
 -- 7. AUTOMATIC updated_at TRIGGER
 -- Updates updated_at whenever a user or ticket row is modified.

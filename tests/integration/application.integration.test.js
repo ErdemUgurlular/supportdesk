@@ -1,11 +1,18 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { randomUUID } from "node:crypto";
 
 const mocks = vi.hoisted(() => ({
   cookieValues: new Map(),
   currentUserOverride: undefined,
-  emailMayExist: vi.fn(),
-  rememberEmail: vi.fn(),
   updateTag: vi.fn(),
   cacheTag: vi.fn(),
   cacheLife: vi.fn(),
@@ -50,11 +57,6 @@ vi.mock("@/lib/auth", async (importOriginal) => {
     }),
   };
 });
-
-vi.mock("@/lib/email-bloom", () => ({
-  emailMayExist: mocks.emailMayExist,
-  rememberEmail: mocks.rememberEmail,
-}));
 
 import pool from "@/lib/db";
 import {
@@ -120,7 +122,14 @@ async function createTicket({
   priority = "medium",
   reportStatus,
 }) {
-  const columns = ["title", "description", "status", "priority", "user_id", "assigned_to"];
+  const columns = [
+    "title",
+    "description",
+    "status",
+    "priority",
+    "user_id",
+    "assigned_to",
+  ];
   const values = [title, description, status, priority, ownerId, assignedTo];
 
   if (typeof reportStatus === "boolean") {
@@ -165,10 +174,9 @@ async function cleanupFixtures() {
       "DELETE FROM public.user_sessions WHERE user_id = ANY($1::bigint[])",
       [createdUserIds],
     );
-    await pool.query(
-      "DELETE FROM public.users WHERE id = ANY($1::bigint[])",
-      [createdUserIds],
-    );
+    await pool.query("DELETE FROM public.users WHERE id = ANY($1::bigint[])", [
+      createdUserIds,
+    ]);
     createdUserIds.length = 0;
   }
 }
@@ -187,8 +195,6 @@ beforeAll(async () => {
 beforeEach(() => {
   mocks.cookieValues.clear();
   mocks.currentUserOverride = undefined;
-  mocks.emailMayExist.mockResolvedValue(true);
-  mocks.rememberEmail.mockReset();
   mocks.updateTag.mockReset();
 });
 
@@ -216,7 +222,6 @@ describe("PostgreSQL integration: user registration and account constraints", ()
     expect(createdUser.role).toBe("user");
     expect(createdUser.account_status).toBe("pending");
     expect(mocks.updateTag).toHaveBeenCalledWith("admin-users");
-    expect(mocks.rememberEmail).toHaveBeenCalledWith(email.trim().toLowerCase());
 
     const foundUser = await getUserByEmail(email.trim());
     expect(foundUser).toMatchObject({
@@ -226,7 +231,6 @@ describe("PostgreSQL integration: user registration and account constraints", ()
     });
 
     expect(await emailExists(email)).toBe(true);
-    expect(mocks.emailMayExist).toHaveBeenCalledWith(email.trim().toLowerCase());
   });
 
   it("enforces case-insensitive unique email addresses in PostgreSQL", async () => {
@@ -246,7 +250,12 @@ describe("PostgreSQL integration: user registration and account constraints", ()
       pool.query(
         `INSERT INTO public.users (full_name, email, password_hash, role)
          VALUES ($1, $2, $3, $4)`,
-        ["Invalid Role", `invalid-role-${randomUUID()}@example.test`, "hash", "superuser"],
+        [
+          "Invalid Role",
+          `invalid-role-${randomUUID()}@example.test`,
+          "hash",
+          "superuser",
+        ],
       ),
     ).rejects.toMatchObject({ code: "23514" });
 
@@ -254,7 +263,12 @@ describe("PostgreSQL integration: user registration and account constraints", ()
       pool.query(
         `INSERT INTO public.users (full_name, email, password_hash, account_status)
          VALUES ($1, $2, $3, $4)`,
-        ["Invalid Status", `invalid-status-${randomUUID()}@example.test`, "hash", "blocked"],
+        [
+          "Invalid Status",
+          `invalid-status-${randomUUID()}@example.test`,
+          "hash",
+          "blocked",
+        ],
       ),
     ).rejects.toMatchObject({ code: "23514" });
   });
@@ -308,7 +322,9 @@ describe("PostgreSQL integration: ticket access and queries", () => {
       paginate: false,
     });
     expect(mine.totalTickets).toBe(2);
-    expect(mine.tickets.every((ticket) => String(ticket.userId) === owner.id)).toBe(true);
+    expect(
+      mine.tickets.every((ticket) => String(ticket.userId) === owner.id),
+    ).toBe(true);
 
     const assigned = await getTickets({
       userId: agent.id,
@@ -317,7 +333,11 @@ describe("PostgreSQL integration: ticket access and queries", () => {
       paginate: false,
     });
     expect(assigned.totalTickets).toBe(2);
-    expect(assigned.tickets.every((ticket) => String(ticket.assignedToId) === agent.id)).toBe(true);
+    expect(
+      assigned.tickets.every(
+        (ticket) => String(ticket.assignedToId) === agent.id,
+      ),
+    ).toBe(true);
 
     const all = await getTickets({
       userId: admin.id,
@@ -520,7 +540,10 @@ describe("PostgreSQL integration: ticket access and queries", () => {
   it("cascades user session deletion when the owning user is deleted", async () => {
     const user = await createUser();
     const sessionId = randomUUID();
-    const tokenHash = randomUUID().replaceAll("-", "").padEnd(64, "a").slice(0, 64);
+    const tokenHash = randomUUID()
+      .replaceAll("-", "")
+      .padEnd(64, "a")
+      .slice(0, 64);
 
     await pool.query(
       `INSERT INTO public.user_sessions (

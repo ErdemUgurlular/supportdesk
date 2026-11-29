@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
 
@@ -29,17 +29,26 @@ function formatDate(value) {
 }
 
 export default function TicketChat({ comments, currentUserId, action }) {
-  const [state, formAction] = useActionState(action, initialState);
   const [draft, setDraft] = useState("");
 
   const router = useRouter();
 
-  useEffect(() => {
-    if (state.type === "success") {
+  // Handle the server action result directly.
+  async function handleSendMessage(previousState, formData) {
+    const result = await action(previousState, formData);
+
+    if (result.type === "success") {
       setDraft("");
       router.refresh();
     }
-  }, [state, router]);
+
+    return result;
+  }
+
+  const [state, formAction, isPending] = useActionState(
+    handleSendMessage,
+    initialState,
+  );
 
   return (
     <div className={styles.chatCard}>
@@ -92,6 +101,7 @@ export default function TicketChat({ comments, currentUserId, action }) {
             rows={3}
             maxLength={5000}
             required
+            disabled={isPending}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
           />

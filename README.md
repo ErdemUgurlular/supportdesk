@@ -38,8 +38,9 @@ Getting Started
 
 1. Clone the repository
 
-git clone (https://github.com/ErdemUgurlular/supportdesk)
+git clone https://github.com/ErdemUgurlular/supportdesk.git
 cd supportdesk
+npm ci
 
 2. Install dependencies
 
@@ -51,7 +52,7 @@ Run SupportDesk_database_setup.sql file in pgAdmin app
 
 4. Configure environment variables
 
-Create a .env.local file using .env.example as a template.
+Create a .env.local and .env.test.local files using .env.local.example and .env.test.local as a templates.
 
 5. Start the development server
 

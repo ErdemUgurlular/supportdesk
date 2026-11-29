@@ -3,7 +3,6 @@ import "server-only";
 import { cacheLife, cacheTag, updateTag } from "next/cache";
 
 import pool from "@/lib/db";
-import { emailMayExist, rememberEmail } from "@/lib/email-bloom";
 
 // =========================================
 // EMAIL EXISTENCE
@@ -12,20 +11,12 @@ import { emailMayExist, rememberEmail } from "@/lib/email-bloom";
 export async function emailExists(email) {
   const normalizedEmail = email.trim().toLowerCase();
 
-  // Step 1: Bloom Filter check.
-  const mightExist = await emailMayExist(normalizedEmail);
-
-  if (!mightExist) {
-    return false;
-  }
-
-  // Step 2: Exact PostgreSQL check.
   const result = await pool.query(
     `
       SELECT EXISTS (
         SELECT 1
         FROM public.users
-        WHERE LOWER(email) = LOWER($1)
+        WHERE LOWER(email) = $1
       ) AS email_exists
     `,
     [normalizedEmail],
@@ -64,9 +55,6 @@ export async function createPendingUser({ fullName, email, passwordHash }) {
 
   // Update the users cache for admin
   updateTag("admin-users");
-
-  // Update Bloom Filter after successful registration.
-  rememberEmail(normalizedEmail);
 
   return result.rows[0];
 }

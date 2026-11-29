@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import styles from "./TicketStatusSelector.module.css";
@@ -14,15 +14,21 @@ const STATUS_OPTIONS = [
 
 export default function TicketStatusSelector({ currentStatus, action }) {
   const [selectedStatus, setSelectedStatus] = useState(currentStatus);
+
+  const [previousServerStatus, setPreviousServerStatus] =
+    useState(currentStatus);
+
   const [message, setMessage] = useState(null);
+
   const [isPending, startTransition] = useTransition();
 
   const router = useRouter();
 
-  // Synchronize the selected value when refreshed server data arrives.
-  useEffect(() => {
+  // Synchronize when refreshed server data changes.
+  if (previousServerStatus !== currentStatus) {
+    setPreviousServerStatus(currentStatus);
     setSelectedStatus(currentStatus);
-  }, [currentStatus]);
+  }
 
   function handleStatusChange(event) {
     const nextStatus = event.target.value;

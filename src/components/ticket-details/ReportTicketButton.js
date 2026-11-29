@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 import styles from "./ReportTicketButton.module.css";
 
-export default function ReportTicketButton({ ticketId, isReported, action }) {
+export default function ReportTicketButton({ isReported, action }) {
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState(null);
 

@@ -3,6 +3,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { canAccessAdminArea } from "@/lib/authorization";
 import { getCurrentUser } from "@/lib/auth";
 
 import pool from "@/lib/db";
@@ -13,7 +14,7 @@ import pool from "@/lib/db";
 
 async function getCachedReportedTickets() {
   "use cache";
-  
+
   cacheLife("minutes");
 
   cacheTag("ticket-reports", "tickets");
@@ -64,5 +65,17 @@ async function getCachedReportedTickets() {
 // =========================================
 
 export async function getReportedTickets() {
+  // Authenticate outside the persistent cache.
+  const user = await getCurrentUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  // Only administrators may retrieve reported tickets.
+  if (!canAccessAdminArea(user)) {
+    redirect("/dashboard");
+  }
+
   return getCachedReportedTickets();
 }

@@ -11,8 +11,6 @@ const PRIORITIES = ["low", "medium", "high", "urgent"];
 export async function createTicketAction(prevState, formData) {
   const user = await getCurrentUser();
 
-  console.log(user);
-
   if (!user) {
     redirect("/login");
   }
@@ -54,7 +52,7 @@ export async function createTicketAction(prevState, formData) {
   }
 
   try {
-    const result = await pool.query(
+    await pool.query(
       `INSERT INTO tickets (
         title,
         description,
@@ -62,8 +60,7 @@ export async function createTicketAction(prevState, formData) {
         status,
         user_id
       )
-      VALUES ($1, $2, $3, $4, $5)
-      RETURNING id`,
+      VALUES ($1, $2, $3, $4, $5)`,
       [title, description, priority, "open", user.id],
     );
 

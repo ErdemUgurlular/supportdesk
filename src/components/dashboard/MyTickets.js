@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { formatDate } from "@/lib/formatters";
+
 import styles from "./TicketSection.module.css";
 
 const pageConfig = {
@@ -43,16 +45,6 @@ const pageConfig = {
     showCreateButton: false,
   },
 };
-
-function formatDate(date) {
-  if (!date) return "Date unavailable";
-
-  return new Date(date).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
 
 function normalizeStatus(status) {
   return String(status ?? "unknown")

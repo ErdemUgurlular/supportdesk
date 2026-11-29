@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { canAccessProtectedRoutes } from "@/lib/authorization";
 
+import SessionRefresher from "@/components/auth/SessionRefresher";
 import MainNavigation from "@/components/layout/MainNavigation";
 
 export default async function ProtectedGate({ children }) {
@@ -25,6 +26,7 @@ export default async function ProtectedGate({ children }) {
   // 3. Render protected content.
   return (
     <>
+      <SessionRefresher />
       <MainNavigation />
       {children}
     </>

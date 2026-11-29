@@ -5,6 +5,7 @@ import { hashPassword, verifyPassword } from "@/lib/password";
 import { createSession, deleteSession } from "@/lib/auth";
 import { isApprovedAccountStatus } from "@/lib/authorization";
 import { createPendingUser, getUserByEmail, emailExists } from "@/lib/users";
+import { checkAuthRateLimit, getRateLimitMessage } from "@/lib/rate-limit";
 
 // =========================================
 // SIGN UP
@@ -44,7 +45,20 @@ export async function signUp(previousState, formData) {
 
   try {
     // =========================================
-    // BLOOM FILTER + DATABASE CHECK
+    // REGISTRATION RATE LIMIT
+    // =========================================
+
+    const rateLimit = await checkAuthRateLimit("signUp", email);
+
+    if (!rateLimit.allowed) {
+      return {
+        message: getRateLimitMessage(rateLimit.retryAfter),
+        type: "error",
+        user: null,
+      };
+    }
+    // =========================================
+    // DATABASE CHECK
     // =========================================
 
     const exists = await emailExists(email);
@@ -112,7 +126,10 @@ export async function signIn(prevState, formData) {
 
   const password = String(formData.get("password") ?? "");
 
-  // 1. Validate input.
+  // =========================================
+  // VALIDATE INPUT
+  // =========================================
+
   if (!email || !password) {
     return {
       message: "Please enter your email and password.",
@@ -120,7 +137,43 @@ export async function signIn(prevState, formData) {
     };
   }
 
-  // 2. Retrieve account.
+  if (
+    email.length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    Buffer.byteLength(password, "utf8") > 72
+  ) {
+    return {
+      message: "Invalid email or password.",
+      type: "error",
+    };
+  }
+
+  // =========================================
+  // SIGN-IN RATE LIMIT
+  // =========================================
+
+  try {
+    const rateLimit = await checkAuthRateLimit("signIn", email);
+
+    if (!rateLimit.allowed) {
+      return {
+        message: getRateLimitMessage(rateLimit.retryAfter),
+        type: "error",
+      };
+    }
+  } catch (error) {
+    console.error("Sign-in rate limit error:", error);
+
+    return {
+      message: "Unable to sign in right now. Please try again later.",
+      type: "error",
+    };
+  }
+
+  // =========================================
+  // RETRIEVE ACCOUNT
+  // =========================================
+
   const user = await getUserByEmail(email);
 
   if (!user) {
@@ -130,7 +183,10 @@ export async function signIn(prevState, formData) {
     };
   }
 
-  // 3. Verify password.
+  // =========================================
+  // VERIFY PASSWORD
+  // =========================================
+
   const passwordMatches = await verifyPassword(password, user.password_hash);
 
   if (!passwordMatches) {
@@ -140,7 +196,10 @@ export async function signIn(prevState, formData) {
     };
   }
 
-  // 4. Check account approval.
+  // =========================================
+  // CHECK ACCOUNT APPROVAL
+  // =========================================
+
   if (!isApprovedAccountStatus(user.account_status)) {
     return {
       message: "Your account is awaiting administrator approval.",
@@ -148,10 +207,16 @@ export async function signIn(prevState, formData) {
     };
   }
 
-  // 5. Create server-side session.
+  // =========================================
+  // CREATE SESSION
+  // =========================================
+
   await createSession(user.id);
 
-  // 6. Redirect after successful login.
+  // =========================================
+  // REDIRECT
+  // =========================================
+
   redirect("/dashboard");
 }
 
@@ -163,8 +228,4 @@ export async function signOut() {
   await deleteSession();
 
   redirect("/login");
-
-  return {
-    success: true,
-  };
 }

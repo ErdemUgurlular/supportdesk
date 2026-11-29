@@ -5,12 +5,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
 import { getCachedUserProfile } from "@/lib/users";
 import { getCachedTicketsForIdentity } from "@/lib/dal/cached-tickets";
-
-const modeByRole = {
-  user: "mine",
-  agent: "assigned",
-  admin: "all",
-};
+import { TICKET_MODE_BY_ROLE } from "@/lib/authorization";
 
 function normalizeStatus(status) {
   return String(status ?? "")
@@ -30,7 +25,7 @@ async function getCachedDashboardData(userId, role) {
 
   cacheTag("tickets", `tickets:${userId}`, "users", `user:${userId}`);
 
-  const mode = modeByRole[role];
+  const mode = TICKET_MODE_BY_ROLE[role];
 
   const [profile, result] = await Promise.all([
     getCachedUserProfile(userId),
@@ -103,7 +98,7 @@ export async function getDashboardData() {
   // Always validate the current session outside the cache.
   const user = await getCurrentUser();
 
-  if (!user || !modeByRole[user.role]) {
+  if (!user || !TICKET_MODE_BY_ROLE[user.role]) {
     return null;
   }
 
@@ -118,7 +113,7 @@ export async function getCurrentUserData() {
   // Validate the session outside the cache.
   const user = await getCurrentUser();
 
-  if (!user || !modeByRole[user.role]) {
+  if (!user || !TICKET_MODE_BY_ROLE[user.role]) {
     return null;
   }
 
