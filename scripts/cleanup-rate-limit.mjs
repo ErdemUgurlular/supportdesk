@@ -33,7 +33,7 @@ async function cleanupRateLimit() {
     `);
 
     console.log(
-      `Rate limit cleanup completed. Deleted ${result.rowCount} sessions.`,
+      `Rate limit cleanup completed. Deleted ${result.rowCount} counters.`,
     );
   } catch (error) {
     console.error("Rate Limit cleanup failed:", error);
