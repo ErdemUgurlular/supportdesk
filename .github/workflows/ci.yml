@@ -58,6 +58,9 @@ jobs:
       - name: Run component tests
         run: npm run test:components
 
+      - name: Set up test database schema
+        run: npm run db:test:setup
+
       - name: Run integration tests
         run: npm run test:integration
 
