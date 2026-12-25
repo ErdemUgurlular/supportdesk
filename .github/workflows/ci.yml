@@ -58,6 +58,18 @@ jobs:
       - name: Run component tests
         run: npm run test:components
 
+      - name: Create test environment file
+        run: |
+          cat > .env.test.local << EOF
+          DB_HOST=localhost
+          DB_PORT=5432
+          DB_TEST_NAME=supportdesk_test
+          DB_USER=postgres
+          DB_PASSWORD=postgres
+          RATE_LIMIT_SECRET=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+          SESSION_SECRET=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+          EOF
+
       - name: Set up test database schema
         run: npm run db:test:setup
 
