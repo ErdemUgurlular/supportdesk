@@ -34,8 +34,8 @@ jobs:
       DB_PASSWORD: postgres
       DB_TEST_NAME: supportdesk_test
       DB_NAME: supportdesk_test
-      SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
-      RATE_LIMIT_SECRET: ${{ secrets.RATE_LIMIT_SECRET }}
+      SESSION_SECRET: a7f3k9m2p8v1w5x9b2n4m7q6t8r1s3d5
+      RATE_LIMIT_SECRET: k9m2p8v1w5x9b2n4m7q6t8r1s3d5a7f3
       NODE_ENV: test
 
     steps:
