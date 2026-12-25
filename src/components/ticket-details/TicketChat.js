@@ -34,15 +34,16 @@ function formatDate(value) {
 export default function TicketChat({ comments, currentUserId, action }) {
   const [draft, setDraft] = useState("");
   const [xssError, setXssError] = useState(null);
-  const messagesEndRef = useRef(null);
+  const messagesRef = useRef(null);
   const formRef = useRef(null);
 
   const router = useRouter();
   const { showNotification } = useNotifications();
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [comments]);
+    const list = messagesRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, [comments.length]);
 
   async function handleSendMessage(previousState, formData) {
     const message = String(formData.get("message") ?? "").trim();
@@ -101,7 +102,11 @@ export default function TicketChat({ comments, currentUserId, action }) {
   );
 
   const handleKeyDown = (event) => {
-    if (event.key === "Enter" && !event.shiftKey) {
+    if (
+      event.key === "Enter" &&
+      !event.shiftKey &&
+      !event.nativeEvent.isComposing
+    ) {
       event.preventDefault();
       if (draft.trim()) {
         const xssWarning = detectXSS(draft);
@@ -120,7 +125,13 @@ export default function TicketChat({ comments, currentUserId, action }) {
 
   return (
     <div className={styles.chatCard}>
-      <div className={styles.messages}>
+      <div
+        ref={messagesRef}
+        className={styles.messages}
+        role="log"
+        aria-label="Ticket messages"
+        tabIndex={0}
+      >
         {comments.length === 0 ? (
           <div className={styles.emptyState}>
             <h3>No messages yet</h3>
@@ -160,7 +171,6 @@ export default function TicketChat({ comments, currentUserId, action }) {
                 </article>
               );
             })}
-            <div ref={messagesEndRef} />
           </>
         )}
       </div>
@@ -178,7 +188,7 @@ export default function TicketChat({ comments, currentUserId, action }) {
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={handleKeyDown}
             className={xssError ? styles.error : ""}
-            ref={formRef}
+            aria-label="Public reply"
           />
 
           {xssError && <p className={styles.fieldError}>{xssError}</p>}

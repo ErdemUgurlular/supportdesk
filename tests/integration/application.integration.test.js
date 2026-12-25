@@ -1,3 +1,5 @@
+import { addInternalNote } from "@/lib/actions/tickets/notes";
+import { getInternalNotes } from "@/lib/dal/ticket-notes";
 import {
   afterAll,
   afterEach,
@@ -431,6 +433,68 @@ describe("PostgreSQL integration: ticket access and queries", () => {
     expect((await unreportTicketAction(id)).type).toBe("success");
   });
 
+  it("keeps internal notes out of public data and checks reassignment", async () => {
+    const owner = await createUser(),
+      agent = await createUser({ role: "agent" }),
+      admin = await createUser({ role: "admin" });
+    const { id } = await createTicket({
+      ownerId: owner.id,
+      title: "Private test",
+    });
+    const save = (note = "Private handoff") =>
+      addInternalNote(id, makeFormData({ note }));
+    for (const user of [owner, agent]) {
+      mocks.currentUserOverride = user;
+      expect((await save()).ok).toBe(false);
+    }
+    await pool.query("UPDATE tickets SET assigned_to=$2 WHERE id=$1", [
+      id,
+      agent.id,
+    ]);
+    expect((await save(" ")).ok).toBe(false);
+    expect((await save("x".repeat(5001))).ok).toBe(false);
+    expect((await save()).ok).toBe(true);
+    await pool.query("UPDATE tickets SET assigned_to=NULL WHERE id=$1", [id]);
+    expect((await save()).ok).toBe(false);
+    expect(await getInternalNotes(id)).toHaveLength(0);
+    mocks.currentUserOverride = admin;
+    expect(await getInternalNotes(id)).toHaveLength(1);
+    mocks.currentUserOverride = owner;
+    expect(await getInternalNotes(id)).toHaveLength(0);
+    expect(
+      (
+        await pool.query("SELECT * FROM ticket_comments WHERE ticket_id=$1", [
+          id,
+        ])
+      ).rowCount,
+    ).toBe(0);
+    await pool.query(
+      "UPDATE tickets SET status='resolved', report_status=true WHERE id=$1",
+      [id],
+    );
+    await pool.query("UPDATE tickets SET status='resolved' WHERE id=$1", [id]);
+    const events = await pool.query(
+      "SELECT * FROM ticket_activity WHERE ticket_id=$1 ORDER BY id",
+      [id],
+    );
+    expect(events.rows.map((e) => e.event_type)).toEqual([
+      "created",
+      "assignment",
+      "assignment",
+      "status",
+      "report",
+    ]);
+    expect(JSON.stringify(events.rows)).not.toContain("Private handoff");
+    await pool.query("DELETE FROM tickets WHERE id=$1", [id]);
+    for (const table of ["ticket_activity", "ticket_notes"])
+      expect(
+        (
+          await pool.query("SELECT * FROM " + table + " WHERE ticket_id=$1", [
+            id,
+          ])
+        ).rowCount,
+      ).toBe(0);
+  });
   it("returns tickets according to the actual user, agent, and admin scopes", async () => {
     const owner = await createUser({ role: "user" });
     const otherOwner = await createUser({ role: "user" });

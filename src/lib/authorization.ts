@@ -33,3 +33,7 @@ export function canAccessAdminArea(user: Actor) {
 export function canUpdateTicketStatus(user: Actor) {
   return user?.role === "agent" || canAccessAdminArea(user);
 }
+
+export function canUseInternalNotes(user: Actor) {
+  return user?.role === "agent" || canAccessAdminArea(user);
+}

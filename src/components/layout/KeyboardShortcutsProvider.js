@@ -11,14 +11,15 @@ export default function KeyboardShortcutsProvider({ children, role }) {
     setIsHelpOpen(true);
   }, []);
 
-  const shortcuts = useKeyboardShortcuts(showHelp, role);
+  const closeHelp = useCallback(() => setIsHelpOpen(false), []);
+  const shortcuts = useKeyboardShortcuts(showHelp, role, isHelpOpen);
 
   return (
     <>
       {children}
       <KeyboardShortcutsHelp
         isOpen={isHelpOpen}
-        onClose={() => setIsHelpOpen(false)}
+        onClose={closeHelp}
         shortcuts={shortcuts}
       />
     </>

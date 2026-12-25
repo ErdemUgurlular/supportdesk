@@ -132,7 +132,7 @@ test("ticket lifecycle: create, view, report", async ({ page }) => {
   await page
     .getByRole("button", { name: "Report Ticket", exact: true })
     .click();
-  await page.waitForTimeout(1000);
+
   // Verify ticket reported in DB.
   await expect
     .poll(async () => {
@@ -148,4 +148,91 @@ test("ticket lifecycle: create, view, report", async ({ page }) => {
     "UPDATE public.tickets SET report_status = FALSE WHERE id=$1",
     [ticketId],
   );
+});
+
+test("staff resolve an employee ticket without exposing their internal notes", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const admin = await browser.newPage({ baseURL });
+  const agent = await browser.newPage({ baseURL });
+  try {
+    await approvedLogin(page, "user");
+    const title = "Shared VPN " + suffix;
+    await page.goto("/tickets/new");
+    await page.getByLabel("Ticket Title").fill(title);
+    await page.getByLabel("Description").fill("VPN disconnects every hour.");
+    await page.getByLabel("Priority").selectOption("high");
+    await page
+      .getByRole("button", { name: "Create Ticket", exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/tickets\/?$/);
+    await page.getByRole("link", { name: title, exact: true }).click();
+    await expect(
+      page.getByText("Ticket created", { exact: true }),
+    ).toBeVisible();
+    const url = page.url();
+    await approvedLogin(admin, "admin");
+    await admin.goto(url);
+    await admin
+      .getByLabel("Available Agents")
+      .selectOption({ label: "E2E agent " + suffix });
+    await admin.getByRole("button", { name: "Save Assignment" }).click();
+    await expect(
+      admin.getByText("Assigned to E2E agent " + suffix, { exact: true }),
+    ).toBeVisible();
+    await approvedLogin(agent, "agent");
+    await agent.goto("/assigned-tickets");
+    await agent.getByRole("link", { name: title, exact: true }).click();
+    const status = agent.getByLabel("Change Ticket Status");
+    await status.selectOption("in_progress");
+    await expect(
+      agent.getByText("Status changed from open to in progress"),
+    ).toBeVisible();
+    const secret = "Internal routing reference " + suffix;
+    await agent.getByLabel("New internal note").fill(secret);
+    await agent.getByRole("button", { name: "Save internal note" }).click();
+    await expect(agent.getByText(secret)).toBeVisible();
+    await admin.reload();
+    await expect(admin.getByText(secret)).toBeVisible();
+    const reply = "The corrected VPN profile is now active.";
+    await agent.getByLabel("Public reply").fill(reply);
+    await agent.getByRole("button", { name: "Send Message" }).click();
+    await expect(agent.getByText(reply)).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(reply)).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Internal notes" }),
+    ).toHaveCount(0);
+    expect(await page.content()).not.toContain(secret);
+    await status.selectOption("resolved");
+    const change = "Status changed from in progress to resolved";
+    await expect(agent.getByText(change)).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(change)).toBeVisible();
+    await expect(page.getByText("Resolved", { exact: true })).toBeVisible();
+  } finally {
+    await admin.close();
+    await agent.close();
+  }
+});
+
+test("shortcut help keeps focus and returns it to the trigger", async ({
+  page,
+}) => {
+  await approvedLogin(page, "admin");
+  const trigger = page.getByRole("link", { name: "Dashboard", exact: true });
+  await trigger.focus();
+  await page.keyboard.press("/");
+  const close = page.getByRole("button", { name: "Close shortcuts help" });
+  await expect(close).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(
+    page.getByRole("region", { name: "Shortcut list" }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(close).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
 });

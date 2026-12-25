@@ -1,5 +1,6 @@
+import { getInternalNotes } from "./ticket-notes";
 import { ticketAccessSql } from "./ticket-scope";
-import { canAccessAdminArea } from "@/lib/authorization";
+import { canAccessAdminArea, canUseInternalNotes } from "@/lib/authorization";
 import "server-only";
 
 import { redirect } from "next/navigation";
@@ -132,9 +133,14 @@ export async function getTicketDetailsForCurrentUser(ticketId) {
   }
 
   // Only retrieve data after authorization succeeds.
-  const [ticket, comments] = await Promise.all([
+  const [ticket, comments, activity, notes] = await Promise.all([
     getTicketDetails(normalizedId),
     getTicketComments(normalizedId),
+    pool.query(
+      "SELECT id,event_type,previous_value,new_value,occurred_at FROM public.ticket_activity WHERE ticket_id=$1 ORDER BY occurred_at DESC,id DESC",
+      [normalizedId],
+    ),
+    canUseInternalNotes(user) ? getInternalNotes(normalizedId) : null,
   ]);
 
   if (!ticket) {
@@ -146,6 +152,8 @@ export async function getTicketDetailsForCurrentUser(ticketId) {
   return {
     ticket,
     comments,
+    activity: activity.rows,
+    notes,
     agents,
 
     currentUser: {

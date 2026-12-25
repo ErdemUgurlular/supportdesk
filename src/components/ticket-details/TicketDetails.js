@@ -1,3 +1,4 @@
+import TicketJournal from "./TicketJournal";
 import { canAccessAdminArea, canUpdateTicketStatus } from "@/lib/authorization";
 import Link from "next/link";
 
@@ -34,6 +35,8 @@ const PRIORITY_LABELS = {
 export default function TicketDetails({
   ticket,
   comments,
+  activity = [],
+  notes,
   currentUser,
   agents,
   sendMessageAction,
@@ -205,6 +208,7 @@ export default function TicketDetails({
             action={sendMessageAction}
           />
         </section>
+        <TicketJournal ticketId={ticket.id} activity={activity} notes={notes} />
       </div>
     </main>
   );

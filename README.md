@@ -23,6 +23,22 @@ The screenshots use fictional accounts. Select a dashboard to see it at full siz
 | --- | --- |
 | [![Maya's active and resolved tickets](docs/screenshots/user-dashboard.png)](docs/screenshots/user-dashboard.png) | [![Alex's assigned workload by status](docs/screenshots/agent-dashboard.png)](docs/screenshots/agent-dashboard.png) |
 
+### Mobile views
+
+| Employee dashboard | Ticket details | Agent notes and activity |
+| --- | --- | --- |
+| ![Employee dashboard with five tickets](docs/screenshots/mobile-dashboard.png) | ![VPN request and assigned agent](docs/screenshots/mobile-ticket.png) | ![Dark mode with an internal note and resolution history](docs/screenshots/mobile-staff.png) |
+
+### Replies, internal notes and activity
+
+Use **Public reply** to share a message with the employee. Use **New internal note** for a staff handoff. Only administrators and the currently assigned agent can read or add internal notes. Reassignment transfers access to the new agent.
+
+The activity timeline records creation, assignments, status changes and reports. Employees can see the timeline for their own tickets. Internal notes never appear there. Tickets that predate the timeline start with their original creation time. Earlier changes cannot be reconstructed.
+
+### Keyboard navigation
+
+Use **Tab** to reach **Skip to content**. Press **?** or **/** outside a form field for the shortcuts available to your role. **Escape** closes the dialog and restores focus. In the public reply field, **Enter** sends a reply and **Shift+Enter** inserts a new line.
+
 ### Ticket queue
 
 Administrators can narrow the queue before opening a request to review its priority, status and assignment.
@@ -56,6 +72,7 @@ Maya reports that her VPN disconnects during calls. Alex asks which network she 
 | View tickets | Own | Assigned | All |
 | Create tickets | Yes | — | — |
 | Comment and report | Own | Assigned | Accessible tickets |
+| Read and write internal notes | — | Assigned | All |
 | Update ticket status | — | Assigned | All |
 | Assign or delete tickets | — | — | Yes |
 | Manage accounts and reported tickets | — | — | Yes |
@@ -102,7 +119,7 @@ Never commit real credentials or secrets. Leave `TRUSTED_CLIENT_IP_HEADER` unset
 
 ### 4. Apply migrations and start the application
 
-Run `npm run db:migrate` after configuring `.env.local`. This works for both a new database and one created with the original setup SQL. The [numbered SQL migrations](database/migrations) replace the old setup file. PostgreSQL records each filename and checksum in `public.schema_migrations`. Add the next numbered file, such as `003_activity.sql`, for future schema changes. Leave applied files unchanged.
+Run `npm run db:migrate` after configuring `.env.local`. This works for both a new database and one created with the original setup SQL. The [numbered SQL migrations](database/migrations) replace the old setup file. PostgreSQL records each filename and checksum in `public.schema_migrations`. Add the next numbered file, such as `004_example.sql`, for future schema changes. Leave applied files unchanged.
 
 #### Optional local demo
 
@@ -193,6 +210,16 @@ Pushes to `main` and pull requests targeting it run [CI](.github/workflows/ci.ym
 Next.js App Router pages render the interface with React and CSS Modules. [Server Actions](src/lib/actions) validate changes and check permissions. The [data access layer](src/lib/dal) scopes ticket queries to the signed-in account and uses a shared PostgreSQL connection pool.
 
 The codebase mixes JavaScript and strict TypeScript. [Domain types](src/lib/domain.ts) define account and ticket values. [Permission helpers](src/lib/authorization.ts) drive UI controls and server checks. PostgreSQL calculates [dashboard counts](src/lib/dal/dashboard.ts) for the current role and returns up to six tickets per visible preview.
+
+### Why these design choices?
+
+| Decision | Reason and trade-off |
+| --- | --- |
+| Server Components and Server Actions | Ticket reads and permission checks stay on the server. Interactive forms refresh the page data after a change. Other sessions need to refresh to see it. |
+| PostgreSQL and parameterized SQL | Constraints and transactions enforce rules across writers. A [database trigger](database/migrations/003_ticket_activity_and_notes.sql) records changes in the same transaction, including changes made outside the UI. The timeline describes changes without identifying the operator. |
+| Separate public comments and internal notes | A public conversation query cannot accidentally include notes by omitting a visibility filter. The notes queries check account approval and current assignment at the time of access. |
+| Database-backed sessions | Storing refresh-token hashes lets administrators revoke sessions after an account or role change. This requires database access during session validation. |
+| Layered testing | Unit and component tests give quick feedback. PostgreSQL tests verify permissions, migrations and triggers. Playwright uses separate employee, administrator and agent sessions to verify a complete resolution and note privacy. |
 
 ### Main routes
 

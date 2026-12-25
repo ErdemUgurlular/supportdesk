@@ -27,8 +27,13 @@ export default async function ProtectedGate({ children }) {
   return (
     <>
       <SessionRefresher />
+      <a className="skip-navigation" href="#workspace">
+        Skip to content
+      </a>
       <MainNavigation />
-      {children}
+      <div id="workspace" tabIndex={-1}>
+        {children}
+      </div>
     </>
   );
 }

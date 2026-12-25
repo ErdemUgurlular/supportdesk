@@ -1,31 +1,51 @@
 "use client";
 
-import { useEffect, useCallback } from "react";
+import { useEffect, useRef } from "react";
 import { formatShortcut } from "@/lib/hooks/useKeyboardShortcuts";
 
 import styles from "./KeyboardShortcutsHelp.module.css";
 
 export default function KeyboardShortcutsHelp({ isOpen, onClose, shortcuts }) {
-  const handleKeyDown = useCallback(
-    (event) => {
+  const dialog = useRef(null);
+  useEffect(() => {
+    if (!isOpen) return;
+    const el = dialog.current;
+    const previous = document.activeElement;
+    const overflow = document.body.style.overflow;
+    if (el.showModal) el.showModal();
+    else el.open = true;
+    document.body.style.overflow = "hidden";
+    const close = el.querySelector("button");
+    close.focus();
+    function keydown(event) {
       if (event.key === "Escape") {
+        event.preventDefault();
         onClose();
       }
-    },
-    [onClose],
-  );
-
-  useEffect(() => {
-    if (isOpen) {
-      document.addEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "hidden";
+      if (event.key === "Tab") {
+        const targets = el.querySelectorAll(
+          "button:not([disabled]),[href],[tabindex='0']",
+        );
+        const first = targets[0],
+          last = targets[targets.length - 1];
+        if (
+          event.shiftKey
+            ? document.activeElement === first
+            : document.activeElement === last
+        ) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+      }
     }
+    document.addEventListener("keydown", keydown);
     return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
+      document.removeEventListener("keydown", keydown);
+      el.close?.();
+      document.body.style.overflow = overflow;
+      previous?.focus();
     };
-  }, [isOpen, handleKeyDown]);
-
+  }, [isOpen, onClose]);
   if (!isOpen) return null;
 
   const groupedShortcuts = shortcuts.reduce((acc, shortcut) => {
@@ -36,7 +56,8 @@ export default function KeyboardShortcutsHelp({ isOpen, onClose, shortcuts }) {
   }, {});
 
   return (
-    <div
+    <dialog
+      ref={dialog}
       className={styles.overlay}
       onClick={onClose}
       role="dialog"
@@ -69,7 +90,12 @@ export default function KeyboardShortcutsHelp({ isOpen, onClose, shortcuts }) {
           </button>
         </header>
 
-        <div className={styles.content}>
+        <div
+          className={styles.content}
+          tabIndex={0}
+          role="region"
+          aria-label="Shortcut list"
+        >
           {Object.entries(groupedShortcuts).map(([group, items]) => (
             <section key={group} className={styles.group}>
               <h3 className={styles.groupTitle}>{group}</h3>
@@ -95,6 +121,6 @@ export default function KeyboardShortcutsHelp({ isOpen, onClose, shortcuts }) {
           </p>
         </footer>
       </div>
-    </div>
+    </dialog>
   );
 }

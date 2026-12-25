@@ -585,3 +585,20 @@ select:focus {
   scrollbar-width: thin;
   scrollbar-color: var(--border) var(--background);
 }
+
+.skip-navigation {
+  position: fixed;
+  left: 1rem;
+  top: -10rem;
+  z-index: 9999;
+  padding: 0.8rem 1rem;
+  background: var(--surface);
+  color: var(--primary);
+  border-radius: var(--radius-md);
+}
+.skip-navigation:focus {
+  top: 1rem;
+}
+#workspace {
+  scroll-margin-top: 5rem;
+}

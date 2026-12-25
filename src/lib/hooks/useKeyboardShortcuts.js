@@ -13,7 +13,7 @@ const navigationKeys = {
   "/admin/reports": "r",
 };
 
-export function useKeyboardShortcuts(onShowHelp, role) {
+export function useKeyboardShortcuts(onShowHelp, role, disabled = false) {
   const shortcuts = useMemo(() => {
     const links = navigationItems[role] ?? [];
     return [
@@ -33,6 +33,7 @@ export function useKeyboardShortcuts(onShowHelp, role) {
   }, [role, onShowHelp]);
 
   useEffect(() => {
+    if (disabled) return;
     const keyBuffer = [];
     const BUFFER_TIMEOUT = 1000;
 
@@ -107,7 +108,7 @@ export function useKeyboardShortcuts(onShowHelp, role) {
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [shortcuts, onShowHelp]);
+  }, [shortcuts, onShowHelp, disabled]);
 
   return shortcuts;
 }

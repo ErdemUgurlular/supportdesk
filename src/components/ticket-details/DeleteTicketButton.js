@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useFormStatus } from "react-dom";
 
 import styles from "./DeleteTicketButton.module.css";
@@ -18,11 +18,25 @@ function ConfirmButton() {
 export default function DeleteTicketButton({ action }) {
   const [confirming, setConfirming] = useState(false);
 
+  const trigger = useRef(null);
+  const cancel = useRef(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (confirming) cancel.current?.focus();
+    else if (wasOpen.current) trigger.current?.focus();
+    wasOpen.current = confirming;
+  }, [confirming]);
   return (
-    <div className={styles.wrapper}>
+    <div
+      className={styles.wrapper}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setConfirming(false);
+      }}
+    >
       {!confirming ? (
         <button
           type="button"
+          ref={trigger}
           className={styles.deleteButton}
           onClick={() => setConfirming(true)}
         >
@@ -35,13 +49,14 @@ export default function DeleteTicketButton({ action }) {
           aria-label="Confirm ticket deletion"
         >
           <p className={styles.confirmationP}>
-            Are you sure you want to delete this ticket? All conversation
-            messages will also be deleted.
+            Are you sure you want to delete this ticket? All messages, internal
+            notes and activity will also be deleted.
           </p>
 
           <form action={action} className={styles.actions}>
             <button
               type="button"
+              ref={cancel}
               className={styles.cancelButton}
               onClick={() => setConfirming(false)}
             >

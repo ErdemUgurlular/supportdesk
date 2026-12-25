@@ -40,6 +40,8 @@ async function TicketDetailsPageContent({ params }) {
     <TicketDetails
       ticket={data.ticket}
       comments={data.comments}
+      activity={data.activity}
+      notes={data.notes}
       currentUser={data.currentUser}
       agents={data.agents}
       sendMessageAction={sendMessageAction}
