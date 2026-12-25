@@ -1,7 +1,5 @@
 import "server-only";
 
-import { cacheLife, cacheTag } from "next/cache";
-
 import pool from "@/lib/db";
 import { VALID_ACCOUNT_STATUSES, VALID_ROLES } from "@/lib/authorization";
 
@@ -12,9 +10,8 @@ import { VALID_ACCOUNT_STATUSES, VALID_ROLES } from "@/lib/authorization";
 const PAGE_SIZE = 10;
 const MAX_PAGE_SIZE = 50;
 
-
 // =========================================
-// GET CACHED ADMIN USERS
+// GET ADMIN USERS
 // =========================================
 
 export async function getCachedAdminUsers({
@@ -24,11 +21,6 @@ export async function getCachedAdminUsers({
   page = 1,
   limit = PAGE_SIZE,
 } = {}) {
-  "use cache";
-
-  cacheLife("minutes");
-  cacheTag("admin-users");
-
   // -----------------------------------------
   // Normalize parameters
   // -----------------------------------------
@@ -128,15 +120,10 @@ export async function getCachedAdminUsers({
 }
 
 // =========================================
-// GET CACHED USER STATISTICS
+// GET USER STATISTICS
 // =========================================
 
 export async function getCachedAdminUserStats() {
-  "use cache";
-
-  cacheLife("minutes");
-  cacheTag("admin-users");
-
   const result = await pool.query(`
     SELECT
       COUNT(*)::int AS total_users,

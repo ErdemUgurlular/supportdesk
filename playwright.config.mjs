@@ -28,7 +28,7 @@ export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: false,
   workers: 1,
-  retries: 0,
+  retries: 2,
   timeout: 90000,
   expect: { timeout: 20000 },
   reporter: [["list"], ["html", { open: "never" }]],

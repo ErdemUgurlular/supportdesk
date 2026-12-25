@@ -1,3 +1,7 @@
+/* =========================================
+   TICKET PAGINATION
+========================================= */
+
 .pagination {
   display: flex;
   justify-content: center;
@@ -7,18 +11,33 @@
 }
 
 .button {
-  padding: 0.65rem 1rem;
-  border: 1px solid #e2e8f0;
-  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 0.5625rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-md);
   color: #334155;
-  font-size: 0.85rem;
+  background-color: #ffffff;
+  font-size: 0.8125rem;
   font-weight: 600;
   text-decoration: none;
-  transition: background 0.2s;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .button:hover:not(.disabled) {
-  background: #f1f5f9;
+  background-color: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0e7490;
+}
+
+.button:focus-visible {
+  outline: 2px solid #0e7490;
+  outline-offset: 2px;
 }
 
 .disabled {
@@ -28,5 +47,11 @@
 
 .pageInfo {
   color: #64748b;
-  font-size: 0.85rem;
+  font-size: 0.8125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
 }

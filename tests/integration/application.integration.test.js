@@ -287,6 +287,13 @@ describe("PostgreSQL integration: user registration and account constraints", ()
 });
 
 describe("PostgreSQL integration: ticket access and queries", () => {
+  beforeEach(async () => {
+    // Clean up any leftover tickets from E2E tests to ensure test isolation.
+    await pool.query("DELETE FROM public.ticket_comments");
+    await pool.query("DELETE FROM public.tickets");
+    await pool.query("DELETE FROM public.users WHERE email LIKE '%@example.test'");
+  });
+
   it("returns tickets according to the actual user, agent, and admin scopes", async () => {
     const owner = await createUser({ role: "user" });
     const otherOwner = await createUser({ role: "user" });

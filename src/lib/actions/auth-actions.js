@@ -217,7 +217,7 @@ export async function signIn(prevState, formData) {
   // REDIRECT
   // =========================================
 
-  redirect("/dashboard");
+  redirect("/dashboard?flash=success&message=Signed%20in%20successfully.");
 }
 
 // =========================================
@@ -227,5 +227,5 @@ export async function signIn(prevState, formData) {
 export async function signOut() {
   await deleteSession();
 
-  redirect("/login");
+  redirect("/login?flash=success&message=Signed%20out%20successfully.");
 }

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import pool from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { detectXSS } from "@/lib/security.server";
 
 const PRIORITIES = ["low", "medium", "high", "urgent"];
 
@@ -29,6 +30,17 @@ export async function createTicketAction(prevState, formData) {
   const priority = String(formData.get("priority") ?? "")
     .trim()
     .toLowerCase();
+
+  // XSS detection - throw error to stop form submission completely
+  const titleXSS = detectXSS(title);
+  if (titleXSS) {
+    throw new Error(titleXSS);
+  }
+
+  const descriptionXSS = detectXSS(description);
+  if (descriptionXSS) {
+    throw new Error(descriptionXSS);
+  }
 
   if (!title || !description || !priority) {
     return {
@@ -71,7 +83,7 @@ export async function createTicketAction(prevState, formData) {
     updateTag(`user:${user.id}`);
 
     // Redirect after successful creation.
-    redirect("/tickets");
+    redirect("/tickets?flash=success&message=Ticket%20created%20successfully.");
   } catch (error) {
     // Next.js redirects throw internally. Never swallow them.
     if (error?.digest?.startsWith("NEXT_REDIRECT")) {

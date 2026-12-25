@@ -1,3 +1,7 @@
+/* =========================================
+   REPORT TICKET BUTTON
+========================================= */
+
 .wrapper {
   display: flex;
   flex-direction: column;
@@ -6,47 +10,66 @@
 }
 
 .reportButton {
-  padding: 0.7rem 1rem;
+  padding: 0.625rem 1rem;
   border: 1px solid #fecaca;
-  border-radius: 8px;
-  color: #b91c1c;
-  background: #fff7f7;
+  border-radius: var(--radius-md);
+  color: #0f172a;
+  background-color: #fee2e2;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
   transition:
-    background 0.2s,
-    border-color 0.2s;
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .reportButton:hover:not(:disabled) {
-  background: #fee2e2;
-  border-color: #fca5a5;
+  background-color: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+.reportButton:focus-visible {
+  outline: 2px solid #dc2626;
+  outline-offset: 2px;
 }
 
 .reportButton:disabled {
-  opacity: 0.65;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
 .reported {
-  color: #15803d;
-  border-color: #bbf7d0;
-  background: #f0fdf4;
+  color: #0f172a;
+  border-color: #a7f3d0;
+  background-color: #d1fae5;
+}
+
+.reported:hover:not(:disabled) {
+  background-color: #059669;
+  border-color: #059669;
+  color: #ffffff;
 }
 
 .successMessage,
 .errorMessage {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 
 .successMessage {
-  color: #15803d;
+  color: var(--success);
 }
 
 .errorMessage {
-  color: #dc2626;
+  color: var(--danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reportButton {
+    transition: none;
+  }
 }

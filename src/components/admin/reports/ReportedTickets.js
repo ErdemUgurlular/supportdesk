@@ -1,6 +1,7 @@
 import UnreportTicketButton from "./UnreportTicketButton";
 import { unreportTicketAction } from "@/lib/actions/ticket-details-actions";
 import { formatDate } from "@/lib/formatters";
+import { sanitizeText } from "@/lib/security.server";
 
 import Link from "next/link";
 
@@ -61,23 +62,27 @@ export default function ReportedTickets({ tickets }) {
                         TICKET #{ticket.id}
                       </span>
 
-                      <h2>{ticket.title}</h2>
+                      <h2>{sanitizeText(ticket.title)}</h2>
                     </div>
 
                     <span className={styles.reportBadge}>Reported</span>
                   </div>
 
-                  <p className={styles.description}>{ticket.description}</p>
+                  <p className={styles.description}>
+                    {sanitizeText(ticket.description)}
+                  </p>
 
                   <div className={styles.metadata}>
                     <div>
                       <span>Created By</span>
-                      <strong>{ticket.creator_name}</strong>
+                      <strong>{sanitizeText(ticket.creator_name)}</strong>
                     </div>
 
                     <div>
                       <span>Assigned Agent</span>
-                      <strong>{ticket.assignee_name ?? "Unassigned"}</strong>
+                      <strong>
+                        {sanitizeText(ticket.assignee_name ?? "Unassigned")}
+                      </strong>
                     </div>
 
                     <div>

@@ -1,9 +1,12 @@
+/* =========================================
+   LANDING PAGE
+========================================= */
 
 .landingPage {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #f9fafb;
+  background-color: var(--background);
 }
 
 .hero {
@@ -20,25 +23,28 @@
 }
 
 .eyebrow {
-  color: #2563eb;
+  color: var(--primary);
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 .hero h1 {
   font-size: clamp(2.5rem, 6vw, 4rem);
   line-height: 1.15;
-  color: #111827;
+  color: var(--text-primary);
   margin: 1rem 0;
+  letter-spacing: -0.02em;
 }
 
 .hero h1 span {
-  color: #2563eb;
+  color: var(--primary);
 }
 
 .heroContent > p {
-  color: #6b7280;
-  font-size: 1.1rem;
+  color: var(--text-secondary);
+  font-size: 1.125rem;
   line-height: 1.7;
   margin-bottom: 2rem;
 }
@@ -47,25 +53,46 @@
   display: flex;
   justify-content: center;
   gap: 1rem;
+  flex-wrap: wrap;
 }
 
 .primaryButton,
 .secondaryButton {
-  padding: 0.85rem 1.5rem;
-  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.875rem 1.5rem;
+  border-radius: var(--radius-md);
   font-weight: 600;
+  font-size: 0.9375rem;
   text-decoration: none;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .primaryButton {
-  background: #2563eb;
+  background-color: #0e7490;
   color: #ffffff;
+  border: none;
+}
+
+.primaryButton:hover {
+  background-color: #0c5a6e;
+  box-shadow: var(--shadow-lg);
 }
 
 .secondaryButton {
-  border: 1px solid #d1d5db;
-  color: #374151;
-  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  background-color: #ffffff;
+}
+
+.secondaryButton:hover {
+  background-color: #f1f5f9;
+  border-color: #94a3b8;
 }
 
 .features {
@@ -73,24 +100,39 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 1.5rem;
   padding: 2rem 8% 4rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
 }
 
 .featureCard {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
   padding: 1.75rem;
-  border-radius: 10px;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color var(--transition-normal),
+    box-shadow var(--transition-normal),
+    transform var(--transition-normal);
+}
+
+.featureCard:hover {
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .featureCard h2 {
-  color: #1f2937;
-  font-size: 1.1rem;
+  color: var(--text-primary);
+  font-size: 1.125rem;
+  font-weight: 650;
   margin: 0 0 0.75rem;
 }
 
 .featureCard p {
-  color: #6b7280;
-  font-size: 0.9rem;
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
   line-height: 1.6;
   margin: 0;
 }
@@ -99,9 +141,9 @@
   margin-top: auto;
   padding: 1.5rem;
   text-align: center;
-  border-top: 1px solid #e5e7eb;
-  color: #6b7280;
-  font-size: 0.85rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.8125rem;
 }
 
 @media (max-width: 700px) {
@@ -120,5 +162,13 @@
 
   .heroActions {
     flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .featureCard,
+  .primaryButton,
+  .secondaryButton {
+    transition: none;
   }
 }

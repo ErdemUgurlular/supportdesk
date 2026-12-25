@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import TicketCard from "./TicketCard";
 import TicketPagination from "./TicketPagination";
+import { SkeletonTicket } from "@/components/layout/Skeleton";
 
 import styles from "./TicketList.module.css";
 
@@ -22,6 +23,7 @@ export default function TicketList({
   totalTickets = 0,
   currentPage = 1,
   totalPages = 1,
+  loading = false,
 }) {
   // =========================================
   // 1. URL STATE
@@ -200,13 +202,21 @@ export default function TicketList({
 
       <div className={styles.resultsInfo}>
         <span>
-          Showing {tickets.length} of {totalTickets} tickets
+          {loading
+            ? "Loading tickets..."
+            : `Showing ${tickets.length} of ${totalTickets} tickets`}
         </span>
 
         {isPending && <span>Updating...</span>}
       </div>
 
-      {tickets.length > 0 ? (
+      {loading ? (
+        <div className={styles.skeletonGrid}>
+          {[...Array(6)].map((_, i) => (
+            <SkeletonTicket key={i} />
+          ))}
+        </div>
+      ) : tickets.length > 0 ? (
         <>
           <div className={styles.ticketGrid}>
             {tickets.map((ticket) => (

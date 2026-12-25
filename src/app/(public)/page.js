@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { SuspenseFallback } from "@/components/layout/SuspenseFallback";
 import { getCurrentUser } from "@/lib/auth";
 import styles from "./page.module.css";
 
@@ -82,7 +83,7 @@ async function HomePageContent() {
 
 export default async function HomePage() {
   return (
-    <Suspense>
+    <Suspense fallback={<SuspenseFallback variant="guest" />}>
       <HomePageContent />
     </Suspense>
   );

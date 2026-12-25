@@ -1,36 +1,54 @@
+/* =========================================
+   SUBMIT BUTTON
+========================================= */
+
 .submitButton {
   width: 100%;
-  min-height: 46px;
+  min-height: 48px;
 
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
 
   padding: 0.75rem 1rem;
 
-  background: var(--primary);
+  background-color: #0e7490;
   color: #ffffff;
 
   border: none;
   border-radius: var(--radius-md);
 
-  font-size: 0.95rem;
+  font-size: 0.9375rem;
   font-weight: 600;
 
   transition:
-    background-color 0.2s ease,
-    transform 0.2s ease;
+    background-color var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .submitButton:hover:not(:disabled) {
-  background: var(--primary-hover);
+  background-color: #0c5a6e;
+  box-shadow: var(--shadow-md);
 }
 
 .submitButton:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: scale(0.98);
+}
+
+.submitButton:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .submitButton:disabled {
-  opacity: 0.65;
+  opacity: 0.5;
   cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .submitButton {
+    transition: none;
+  }
 }

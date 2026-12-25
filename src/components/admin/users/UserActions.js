@@ -8,6 +8,8 @@ import {
   deleteUser,
 } from "@/lib/actions/admin-actions";
 
+import { useNotifications } from "@/lib/notifications";
+
 import styles from "./UserActions.module.css";
 
 const ROLE_LABELS = {
@@ -23,6 +25,7 @@ export default function UserActions({ user, currentUserId, onChanged }) {
   const [message, setMessage] = useState("");
 
   const [isPending, startTransition] = useTransition();
+  const { showNotification } = useNotifications();
 
   // =========================================
   // OPEN CONFIRMATION
@@ -61,11 +64,28 @@ export default function UserActions({ user, currentUserId, onChanged }) {
         }
       } catch (error) {
         setError(error.message || "Something went wrong.");
+        showNotification({
+          type: "error",
+          message: error.message || "Something went wrong.",
+        });
         return;
       }
 
       setConfirmation(null);
       setMessage(result.message);
+
+      // Show notification
+      if (result.type === "success") {
+        showNotification({
+          type: "success",
+          message: result.message,
+        });
+      } else if (result.type === "error") {
+        showNotification({
+          type: "error",
+          message: result.message,
+        });
+      }
 
       // Refresh the current filters and statistics.
       try {

@@ -9,6 +9,8 @@ import {
 
 import UsersTable from "./UsersTable";
 
+import { SkeletonUserRow } from "@/components/layout/Skeleton";
+
 import styles from "./UsersPageContent.module.css";
 
 export default function UsersPageContent({
@@ -248,11 +250,19 @@ export default function UsersPageContent({
         {/* TABLE */}
 
         <div className={isPending ? styles.loading : ""}>
-          <UsersTable
-            users={usersData.users}
-            currentUserId={currentUserId}
-            onUserChanged={refreshAfterMutation}
-          />
+          {isPending && usersData.users.length === 0 ? (
+            <div className={styles.skeletonTable}>
+              {[...Array(5)].map((_, i) => (
+                <SkeletonUserRow key={i} />
+              ))}
+            </div>
+          ) : (
+            <UsersTable
+              users={usersData.users}
+              currentUserId={currentUserId}
+              onUserChanged={refreshAfterMutation}
+            />
+          )}
         </div>
 
         {/* PAGINATION */}

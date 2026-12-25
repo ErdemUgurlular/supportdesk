@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { formatDate } from "@/lib/formatters";
+import { sanitizeText } from "@/lib/security.server";
 
 import styles from "./TicketSection.module.css";
 
@@ -114,7 +115,7 @@ export default function MyTickets({
                 <article key={ticket.id} className={styles.ticketCard}>
                   <div className={styles.ticketContent}>
                     <div className={styles.ticketHeading}>
-                      <h3>{ticket.title ?? "Untitled Ticket"}</h3>
+                      <h3>{sanitizeText(ticket.title ?? "Untitled Ticket")}</h3>
 
                       <span
                         className={`${styles.status} ${
@@ -133,7 +134,10 @@ export default function MyTickets({
                       <span>Created: {formatDate(ticket.createdAt)}</span>
 
                       {mode === "all" && ticket.assignedTo?.name && (
-                        <span>Assigned to: {ticket.assignedTo.name}</span>
+                        <span>
+                          Assigned to:
+                          {sanitizeText(ticket.assignedTo.name)}
+                        </span>
                       )}
                     </div>
                   </div>

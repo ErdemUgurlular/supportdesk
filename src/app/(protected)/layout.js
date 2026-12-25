@@ -1,13 +1,20 @@
 import { Suspense } from "react";
 import ProtectedGate from "@/components/auth/ProtectedGate";
+import KeyboardShortcutsProvider from "@/components/layout/KeyboardShortcutsProvider";
+import { getCurrentUser } from "@/lib/auth";
+import { SuspenseFallback } from "@/components/layout/SuspenseFallback";
 
 // Protected routes require request-time rendering.
-export const instant = false;
 
-export default function ProtectedLayout({ children }) {
+export default async function ProtectedLayout({ children }) {
+  const user = await getCurrentUser();
+  const isAdmin = user?.role === "admin";
+
   return (
-    <Suspense fallback={<p>Loading SupportDesk...</p>}>
-      <ProtectedGate>{children}</ProtectedGate>
+    <Suspense fallback={<SuspenseFallback variant="default" />}>
+      <KeyboardShortcutsProvider isAdmin={isAdmin}>
+        <ProtectedGate>{children}</ProtectedGate>
+      </KeyboardShortcutsProvider>
     </Suspense>
   );
 }

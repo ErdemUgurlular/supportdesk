@@ -1,6 +1,6 @@
 import "server-only";
 
-import { cacheLife, cacheTag, updateTag } from "next/cache";
+import { updateTag } from "next/cache";
 
 import pool from "@/lib/db";
 
@@ -88,12 +88,6 @@ export async function getUserByEmail(email) {
 // =========================================
 
 async function getCachedUserProfileData(userId) {
-  "use cache";
-
-  cacheLife("hours");
-
-  cacheTag("users", `user:${userId}`);
-
   const result = await pool.query(
     `
       SELECT

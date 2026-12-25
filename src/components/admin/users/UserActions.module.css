@@ -1,3 +1,7 @@
+/* =========================================
+   USER ACTIONS
+========================================= */
+
 .container {
   display: flex;
   flex-direction: column;
@@ -9,44 +13,69 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.375rem;
 }
 
 .actions button,
 .actions select {
-  padding: 0.45rem 0.65rem;
+  padding: 0.4375rem 0.625rem;
   border: 1px solid transparent;
-  border-radius: 6px;
-  font-size: 0.78rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .actions select {
-  border-color: var(--border-color, #ddd);
-  background: var(--card-background, #fff);
-  color: inherit;
+  border-color: var(--border);
+  background-color: var(--surface);
+  color: var(--text-primary);
 }
 
 .approveButton {
-  background: #ecfdf5;
-  color: #047857;
+  background-color: #d1fae5;
+  color: #0f172a;
+  border: 1px solid #a7f3d0;
+}
+
+.approveButton:hover:not(:disabled) {
+  background-color: #059669;
+  color: #ffffff;
 }
 
 .rejectButton {
-  background: #fef2f2;
-  color: #b91c1c;
+  background-color: #fee2e2;
+  color: #0f172a;
+  border: 1px solid #fecaca;
+}
+
+.rejectButton:hover:not(:disabled) {
+  background-color: #dc2626;
+  color: #ffffff;
 }
 
 .confirmButton {
-  background: var(--primary-color, #2563eb);
-  color: white;
+  background-color: #0e7490;
+  color: #0f172a;
+}
+
+.confirmButton:hover:not(:disabled) {
+  background-color: #0c5a6e;
 }
 
 .cancelButton {
-  border: 1px solid var(--border-color, #ddd);
-  background: transparent;
-  color: inherit;
+  border: 1px solid var(--border);
+  background-color: transparent;
+  color: #0f172a;
+}
+
+.cancelButton:hover:not(:disabled) {
+  background-color: #e2e8f0;
+  border-color: #cbd5e1;
 }
 
 .actions button:disabled,
@@ -57,8 +86,8 @@
 }
 
 .loading {
-  font-size: 0.75rem;
-  color: var(--text-secondary, #777);
+  font-size: 0.6875rem;
+  color: var(--text-muted);
 }
 
 .successMessage,
@@ -68,11 +97,11 @@
 }
 
 .successMessage {
-  color: #047857;
+  color: #059669;
 }
 
 .errorMessage {
-  color: #b91c1c;
+  color: #dc2626;
 }
 
 /* =========================================
@@ -82,14 +111,16 @@
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: var(--z-modal);
 
   display: flex;
   align-items: center;
   justify-content: center;
 
   padding: 1rem;
-  background: rgb(0 0 0 / 45%);
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
 .dialog {
@@ -99,18 +130,20 @@
   min-width: 0;
   padding: 1.5rem;
 
-  border: 1px solid var(--border-color, #ddd);
-  border-radius: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
 
-  background: var(--card-background, #fff);
-  color: var(--text-color, #111827);
+  background-color: var(--surface);
+  color: var(--text-primary);
 
-  box-shadow: 0 15px 40px rgb(0 0 0 / 18%);
+  box-shadow: var(--shadow-xl);
 }
 
 .dialog h3 {
   margin: 0 0 0.75rem;
-  font-size: 1.15rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
 .dialog p {
@@ -120,8 +153,8 @@
   max-width: 100%;
   margin: 0;
 
-  color: var(--text-secondary, #777);
-  font-size: 0.9rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
   line-height: 1.6;
 
   white-space: normal;
@@ -133,23 +166,37 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 0.6rem;
+  gap: 0.5rem;
   margin-top: 1.5rem;
 }
 
 .dialogActions button {
-  padding: 0.65rem 1rem;
-  border-radius: 7px;
+  padding: 0.5625rem 0.875rem;
+  border-radius: var(--radius-md);
   font-weight: 600;
   cursor: pointer;
 }
 
 .deleteButton {
-  background: #fef2f2;
-  color: #b91c1c;
+  background-color: #fee2e2;
+  color: #0f172a;
   border: 1px solid #fecaca !important;
 }
 
-.deleteButton:hover {
-  background: #fee2e2;
+.deleteButton:hover:not(:disabled) {
+  background-color: #dc2626;
+  color: #ffffff;
+}
+
+.deleteButton:focus-visible {
+  outline: 2px solid var(--danger);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actions button,
+  .actions select,
+  .dialogActions button {
+    transition: none;
+  }
 }

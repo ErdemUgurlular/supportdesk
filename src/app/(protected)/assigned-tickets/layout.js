@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 
 import { getCurrentUserData } from "@/lib/dal/dashboard";
+import { SuspenseFallback } from "@/components/layout/SuspenseFallback";
 
 async function AssignedTicketsLayoutContent({ children }) {
   const user = await getCurrentUserData();
@@ -23,7 +24,7 @@ async function AssignedTicketsLayoutContent({ children }) {
 
 export default function AssignedTicketsLayout({ children }) {
   return (
-    <Suspense>
+    <Suspense fallback={<SuspenseFallback variant="tickets" />}>
       <AssignedTicketsLayoutContent>{children}</AssignedTicketsLayoutContent>
     </Suspense>
   );

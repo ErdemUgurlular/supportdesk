@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { getReportedTickets } from "@/lib/dal/ticket-reports";
 
 import ReportedTickets from "@/components/admin/reports/ReportedTickets";
+import { SuspenseFallback } from "@/components/layout/SuspenseFallback";
 
 async function AdminReportsPageContent() {
   const tickets = await getReportedTickets();
@@ -12,7 +13,7 @@ async function AdminReportsPageContent() {
 
 export default async function AdminReportsPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<SuspenseFallback variant="default" />}>
       <AdminReportsPageContent />
     </Suspense>
   );
