@@ -1,3 +1,4 @@
+import { canAccessAdminArea, canUpdateTicketStatus } from "@/lib/authorization";
 import Link from "next/link";
 
 import { formatDate } from "@/lib/formatters";
@@ -60,7 +61,7 @@ export default function TicketDetails({
 
           <SkeletonCard />
 
-          {currentUser?.role === "admin" && (
+          {canAccessAdminArea(currentUser) && (
             <div className={styles.assignmentSkeleton}>
               <Skeleton variant="header" />
               <Skeleton variant="text" className={styles.skeletonShort} />
@@ -115,7 +116,7 @@ export default function TicketDetails({
               action={reportTicketAction}
             />
 
-            {currentUser.role === "admin" && (
+            {canAccessAdminArea(currentUser) && (
               <DeleteTicketButton action={deleteTicketAction} />
             )}
           </div>
@@ -167,7 +168,7 @@ export default function TicketDetails({
               <strong>{formatDate(ticket.updated_at)}</strong>
             </div>
           </div>
-          {["agent", "admin"].includes(currentUser.role) && (
+          {canUpdateTicketStatus(currentUser) && (
             <div className={styles.statusControls}>
               <TicketStatusSelector
                 currentStatus={ticket.status}
@@ -178,7 +179,7 @@ export default function TicketDetails({
         </section>
 
         {/* Admin-only agent assignment */}
-        {currentUser.role === "admin" && (
+        {canAccessAdminArea(currentUser) && (
           <AgentAssignment
             agents={agents}
             currentAssignedId={ticket.assigned_to}

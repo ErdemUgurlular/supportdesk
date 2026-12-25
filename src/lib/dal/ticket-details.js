@@ -1,3 +1,5 @@
+import { ticketAccessSql } from "./ticket-scope";
+import { canAccessAdminArea } from "@/lib/authorization";
 import "server-only";
 
 import { redirect } from "next/navigation";
@@ -118,18 +120,7 @@ export async function getTicketDetailsForCurrentUser(ticketId) {
 
       WHERE id = $1
 
-        AND (
-          $3::text = 'admin'
-
-          OR (
-            $3::text = 'agent'
-          AND assigned_to = $2
-          )
-          OR (
-          $3::text = 'user'
-          AND user_id = $2
-          )
-        )
+        AND ${ticketAccessSql}
 
       LIMIT 1
     `,
@@ -150,7 +141,7 @@ export async function getTicketDetailsForCurrentUser(ticketId) {
     return null;
   }
 
-  const agents = user.role === "admin" ? await getAgents() : [];
+  const agents = canAccessAdminArea(user) ? await getAgents() : [];
 
   return {
     ticket,

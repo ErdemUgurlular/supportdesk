@@ -4,10 +4,12 @@ import {
   VALID_ACCOUNT_STATUSES,
   VALID_ROLES,
   canAccessAdminArea,
+  canCreateTicket,
+  canUpdateTicketStatus,
   canAccessProtectedRoutes,
   isApprovedAccountStatus,
   isValidRole,
-} from "../../src/lib/authorization.js";
+} from "../../src/lib/authorization";
 
 describe("role validation", () => {
   it("exposes the three supported application roles", () => {
@@ -52,5 +54,18 @@ describe("account status validation", () => {
     expect(isApprovedAccountStatus("APPROVED")).toBe(false);
     expect(isApprovedAccountStatus(null)).toBe(false);
     expect(isApprovedAccountStatus(undefined)).toBe(false);
+  });
+});
+
+describe("ticket permissions", () => {
+  it.each([
+    ["user", true, false],
+    ["agent", false, true],
+    ["admin", false, true],
+    ["unknown", false, false],
+  ])("checks ticket capabilities for %s", (role, create, update) => {
+    expect(canCreateTicket({ role, account_status: "approved" })).toBe(create);
+    expect(canCreateTicket({ role, account_status: "pending" })).toBe(false);
+    expect(canUpdateTicketStatus({ role })).toBe(update);
   });
 });

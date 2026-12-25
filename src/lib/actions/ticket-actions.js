@@ -7,7 +7,7 @@ import pool from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { detectXSS } from "@/lib/security.server";
 
-const PRIORITIES = ["low", "medium", "high", "urgent"];
+import { TICKET_PRIORITIES as PRIORITIES } from "@/lib/domain";
 
 export async function createTicketAction(prevState, formData) {
   const user = await getCurrentUser();

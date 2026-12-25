@@ -1,13 +1,14 @@
 import "server-only";
 
+import {
+  TICKET_STATUSES as STATUSES,
+  TICKET_PRIORITIES as PRIORITIES,
+} from "./domain";
+import { ticketScope } from "./dal/ticket-scope";
 import pool from "@/lib/db";
 import { isValidRole } from "@/lib/authorization";
 
 const PAGE_SIZE = 10;
-
-const STATUSES = ["open", "in_progress", "resolved", "closed"];
-
-const PRIORITIES = ["low", "medium", "high", "urgent"];
 
 // Only predefined SQL expressions are allowed here.
 // Never insert user-provided sort values into SQL.
@@ -76,24 +77,10 @@ export async function getTickets({
     return `$${values.length}`;
   }
 
-  if (mode === "mine") {
-    if (role !== "user") {
-      throw new Error("Unauthorized");
-    }
-
-    conditions.push(`t.user_id = ${addParameter(userId)}`);
-  } else if (mode === "assigned") {
-    if (role !== "agent") {
-      throw new Error("Unauthorized");
-    }
-
-    conditions.push(`t.assigned_to = ${addParameter(userId)}`);
-  } else if (mode === "all") {
-    if (role !== "admin") {
-      throw new Error("Unauthorized");
-    }
-  } else {
-    throw new Error("Invalid ticket mode");
+  const scope = ticketScope(role, mode);
+  if (mode !== "all") {
+    values.push(userId);
+    conditions.push(scope);
   }
 
   // =========================================

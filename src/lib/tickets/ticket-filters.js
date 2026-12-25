@@ -1,8 +1,9 @@
+import { TICKET_STATUSES, TICKET_PRIORITIES } from "../domain";
 const PAGE_SIZE = 10;
 
-const VALID_STATUSES = ["all", "open", "in_progress", "resolved", "closed"];
+const VALID_STATUSES = ["all", ...TICKET_STATUSES];
 
-const VALID_PRIORITIES = ["all", "low", "medium", "high", "urgent"];
+const VALID_PRIORITIES = ["all", ...TICKET_PRIORITIES];
 
 const VALID_SORTS = ["newest", "oldest", "priorityHigh", "priorityLow"];
 

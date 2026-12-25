@@ -6,14 +6,14 @@ import { SuspenseFallback } from "@/components/layout/SuspenseFallback";
 import { getCurrentUser } from "@/lib/auth";
 import styles from "./page.module.css";
 
-const ALLOWED_ROLES = ["user", "agent", "admin"];
+import { canAccessProtectedRoutes } from "@/lib/authorization";
 
 async function HomePageContent() {
   const user = await getCurrentUser();
 
   // Redirect authenticated users to their dashboard.
   if (user) {
-    if (ALLOWED_ROLES.includes(user.role)) {
+    if (canAccessProtectedRoutes(user)) {
       redirect("/dashboard");
     }
 

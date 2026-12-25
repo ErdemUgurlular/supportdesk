@@ -63,7 +63,18 @@ import {
 } from "@/lib/auth";
 import { createPendingUser, emailExists, getUserByEmail } from "@/lib/users";
 import { getTickets } from "@/lib/tickets";
-import { assignTicketAction } from "@/lib/actions/ticket-details-actions";
+import {
+  updateAccountStatus,
+  updateUserRole,
+  deleteUser,
+} from "@/lib/actions/admin-actions";
+import {
+  addTicketCommentAction,
+  updateTicketStatusAction,
+  reportTicketAction,
+  unreportTicketAction,
+  assignTicketAction,
+} from "@/lib/actions/ticket-details-actions";
 
 const EXPECTED_DATABASE_NAME = "supportdesk_test";
 const createdUserIds = [];
@@ -323,6 +334,101 @@ describe("PostgreSQL integration: ticket access and queries", () => {
     expect(dashboard.activeTickets.map((ticket) => ticket.title)).toEqual([
       "Own request",
     ]);
+  });
+
+  it("counts the full role scope and limits each dashboard preview independently", async () => {
+    const owner = await createUser();
+    const other = await createUser();
+    const agent = await createUser({ role: "agent" });
+    const admin = await createUser({ role: "admin" });
+    for (let i = 0; i < 16; i++) {
+      await createTicket({
+        ownerId: owner.id,
+        assignedTo: agent.id,
+        title: "Request " + i,
+        status: i < 8 ? "resolved" : i === 8 ? "open" : "in_progress",
+      });
+    }
+    await createTicket({
+      ownerId: other.id,
+      title: "Unassigned",
+      status: "closed",
+    });
+    mocks.currentUserOverride = owner;
+    const mine = await getDashboardData();
+    expect(mine.statistics).toMatchObject({
+      total: 16,
+      open: 1,
+      inProgress: 7,
+      resolved: 8,
+      closed: 0,
+      active: 8,
+    });
+    expect(mine.activeTickets).toHaveLength(6);
+    expect(mine.activeTickets[0].title).toBe("Request 15");
+    expect(mine.resolvedTickets).toHaveLength(6);
+    expect(mine.resolvedTickets[0].title).toBe("Request 7");
+    mocks.currentUserOverride = agent;
+    const assigned = await getDashboardData();
+    expect(assigned.statistics.total).toBe(16);
+    expect(assigned.recentTickets).toHaveLength(6);
+    expect(assigned.recentTickets[0].title).toBe("Request 15");
+    mocks.currentUserOverride = admin;
+    const all = await getDashboardData();
+    expect(all.statistics).toMatchObject({ total: 17, closed: 1 });
+    expect(all.recentTickets).toHaveLength(6);
+    expect(all.recentTickets[0].assignedTo).toBeNull();
+    expect(all.recentTickets[1].assignedTo.name).toBe(agent.full_name);
+  });
+
+  it("restricts account management to administrators across action modules", async () => {
+    const pending = await createUser({ status: "pending" });
+    mocks.currentUserOverride = await createUser();
+    await expect(updateAccountStatus(pending.id, "approved")).rejects.toThrow(
+      /not authorized/,
+    );
+    await expect(updateUserRole(pending.id, "agent")).rejects.toThrow(
+      /not authorized/,
+    );
+    await expect(deleteUser(pending.id)).rejects.toThrow(/not authorized/);
+    mocks.currentUserOverride = await createUser({ role: "admin" });
+    await expect(
+      updateAccountStatus(pending.id, "approved"),
+    ).resolves.toMatchObject({ changed: true });
+    await expect(updateUserRole(pending.id, "agent")).resolves.toMatchObject({
+      changed: true,
+    });
+    expect((await getUserByEmail(pending.email)).role).toBe("agent");
+    await expect(deleteUser(pending.id)).resolves.toMatchObject({
+      success: true,
+    });
+  });
+
+  it("enforces ticket ownership, assignment and report permissions across actions", async () => {
+    const owner = await createUser();
+    const agent = await createUser({ role: "agent" });
+    const { id } = await createTicket({
+      ownerId: owner.id,
+      assignedTo: agent.id,
+      title: "Shared permissions",
+    });
+    const comment = () =>
+      addTicketCommentAction(id, null, makeFormData({ message: "Hello" }));
+    mocks.currentUserOverride = await createUser({ role: "agent" });
+    expect((await comment()).type).toBe("error");
+    expect((await reportTicketAction(id)).type).toBe("error");
+    expect((await updateTicketStatusAction(id, "resolved")).type).toBe("error");
+    mocks.currentUserOverride = owner;
+    expect((await comment()).type).toBe("success");
+    expect((await reportTicketAction(id)).type).toBe("success");
+    expect((await updateTicketStatusAction(id, "resolved")).type).toBe("error");
+    mocks.currentUserOverride = agent;
+    expect((await updateTicketStatusAction(id, "resolved")).type).toBe(
+      "success",
+    );
+    expect((await unreportTicketAction(id)).type).toBe("error");
+    mocks.currentUserOverride = await createUser({ role: "admin" });
+    expect((await unreportTicketAction(id)).type).toBe("success");
   });
 
   it("returns tickets according to the actual user, agent, and admin scopes", async () => {

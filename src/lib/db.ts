@@ -15,7 +15,10 @@ if (isTest && database !== "supportdesk_test") {
 }
 
 // Keep development and testing connection pools separate.
-const globalForPg = globalThis;
+const globalForPg = globalThis as typeof globalThis & {
+  pgTestPool?: Pool;
+  pgPool?: Pool;
+};
 const poolKey = isTest ? "pgTestPool" : "pgPool";
 
 const pool =

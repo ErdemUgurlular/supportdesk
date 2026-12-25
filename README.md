@@ -76,7 +76,7 @@ npm ci
 
 ### 2. Create the development database
 
-Create a database named `supportdesk` owned by your development PostgreSQL role. Connect to it in pgAdmin and execute sections 1–6 of [the setup script](SupportDesk_database_setup.sql). The script creates the tables, indexes and triggers inside the selected database. For an existing database, rerun section 6 to apply the ticket creation rule. Sections 7 and 8 contain commented examples for administrator setup and sample tickets.
+Create an empty PostgreSQL database named `supportdesk` owned by your development role. If you already have a SupportDesk database, keep it and back it up before upgrading.
 
 ### 3. Configure the environment
 
@@ -100,7 +100,24 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 
 Never commit real credentials or secrets. Leave `TRUSTED_CLIENT_IP_HEADER` unset for local use.
 
-### 4. Start the application
+### 4. Apply migrations and start the application
+
+Run `npm run db:migrate` after configuring `.env.local`. This works for both a new database and one created with the original setup SQL. The [numbered SQL migrations](database/migrations) replace the old setup file. PostgreSQL records each filename and checksum in `public.schema_migrations`. Add the next numbered file, such as `003_activity.sql`, for future schema changes. Leave applied files unchanged.
+
+#### Optional local demo
+
+Run `npm run db:seed` to apply pending migrations and create five tickets, a conversation, three approved accounts and a pending registration. Save the randomly generated password printed on the first run. All demo accounts share it locally.
+
+| Role | Email |
+| --- | --- |
+| Employee | employee@supportdesk.example |
+| Agent | agent@supportdesk.example |
+| Administrator | admin@supportdesk.example |
+| Pending registration | pending@supportdesk.example |
+
+The seed runs only on local `supportdesk` or `supportdesk_demo` databases outside production mode. It skips a complete set of existing addresses and stops on a partial match. It never resets existing passwords. Use a separate demo database if you want a clean set of examples.
+
+Start the application once the database is ready.
 
 ```bash
 npm run dev
@@ -110,7 +127,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### 5. Bootstrap the first administrator
 
-Register an account using the sign-up form. In pgAdmin, run the following against the development database, replacing the example email with your registered address:
+Skip this step if you seeded the demo administrator. Otherwise, register an account using the sign-up form. In pgAdmin, run the following against the development database, replacing the example email with your registered address:
 
 ```sql
 UPDATE public.users
@@ -137,12 +154,13 @@ npm run build
 
 Create a separate database named `supportdesk_test`. Copy [.env.test.local.example](.env.test.local.example) to `.env.test.local` and set the test credentials, `DB_TEST_NAME=supportdesk_test` and two independent test secrets. Leave `TRUSTED_CLIENT_IP_HEADER` unset.
 
-Run these commands from the project root. The setup script reads the process environment, so pass the test file explicitly.
+Run these commands from the project root. The setup script reads `.env.test.local` and applies the same migrations as development.
 
 ```bash
-node --env-file=.env.test.local scripts/setup-test-db.mjs
+npm run db:test:setup
 npx playwright install chromium
 npm run lint
+npm run typecheck
 npm run test:all
 ```
 
@@ -153,6 +171,7 @@ The setup script verifies the database name and skips administrator promotion an
 | Command | Purpose |
 | --- | --- |
 | `npm run format` / `npm run format:check` | Format source, tests and scripts or check formatting without writing |
+| `npm run typecheck` | Strict TypeScript checks for migrated modules |
 | `npm run lint` | Strict ESLint check (zero warnings allowed) |
 | `npm test` | Unit tests |
 | `npm run test:watch` | Unit test watch mode |
@@ -167,11 +186,13 @@ The setup script verifies the database name and skips administrator promotion an
 
 ### Continuous integration
 
-Pushes to `main` and pull requests targeting it run [CI](.github/workflows/ci.yml). The workflow installs locked dependencies, checks formatting and lint, runs unit and component tests, initializes a temporary PostgreSQL database, runs integration and browser tests, and checks the production build. Look for the Playwright report and failure artifacts on the workflow run.
+Pushes to `main` and pull requests targeting it run [CI](.github/workflows/ci.yml). The workflow installs locked dependencies, checks formatting, lint and TypeScript, runs unit and component tests, initializes a temporary PostgreSQL database, runs integration and browser tests, and checks the production build. Look for the Playwright report and failure artifacts on the workflow run.
 
 ## Architecture
 
 Next.js App Router pages render the interface with React and CSS Modules. [Server Actions](src/lib/actions) validate changes and check permissions. The [data access layer](src/lib/dal) scopes ticket queries to the signed-in account and uses a shared PostgreSQL connection pool.
+
+The codebase mixes JavaScript and strict TypeScript. [Domain types](src/lib/domain.ts) define account and ticket values. [Permission helpers](src/lib/authorization.ts) drive UI controls and server checks. PostgreSQL calculates [dashboard counts](src/lib/dal/dashboard.ts) for the current role and returns up to six tickets per visible preview.
 
 ### Main routes
 
