@@ -1,7 +1,11 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { useTheme, getThemeLabel, getThemeIcon } from "@/lib/context/ThemeContext";
+import {
+  useTheme,
+  getThemeLabel,
+  getThemeIcon,
+} from "@/lib/context/ThemeContext";
 
 import styles from "./ThemeToggle.module.css";
 
@@ -36,7 +40,11 @@ export default function ThemeToggle() {
   ];
 
   return (
-    <div className={styles.dropdown} ref={dropdownRef} onKeyDown={handleKeyDown}>
+    <div
+      className={styles.dropdown}
+      ref={dropdownRef}
+      onKeyDown={handleKeyDown}
+    >
       <button
         ref={buttonRef}
         className={styles.button}
@@ -46,9 +54,22 @@ export default function ThemeToggle() {
         aria-label={`Current theme: ${getThemeLabel(theme)}. Click to change.`}
         type="button"
       >
-        <span className={styles.icon} aria-hidden="true">{getThemeIcon(theme)}</span>
+        <span className={styles.icon} aria-hidden="true">
+          {getThemeIcon(theme)}
+        </span>
         <span className={styles.label}>{getThemeLabel(theme)}</span>
-        <svg className={styles.chevron} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg
+          className={styles.chevron}
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
           <path d="M6 9l6 6 6-6" />
         </svg>
       </button>
@@ -67,13 +88,28 @@ export default function ThemeToggle() {
               aria-selected={theme === option.value}
               type="button"
             >
-              <span className={styles.optionIcon} aria-hidden="true">{getThemeIcon(option.value)}</span>
+              <span className={styles.optionIcon} aria-hidden="true">
+                {getThemeIcon(option.value)}
+              </span>
               <div className={styles.optionContent}>
                 <span className={styles.optionLabel}>{option.label}</span>
-                <span className={styles.optionDescription}>{option.description}</span>
+                <span className={styles.optionDescription}>
+                  {option.description}
+                </span>
               </div>
               {theme === option.value && (
-                <svg className={styles.check} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg
+                  className={styles.check}
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
               )}

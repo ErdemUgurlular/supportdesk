@@ -231,7 +231,7 @@ CREATE TRIGGER trigger_tickets_updated_at
 -- 6. PREVENT UNAPPROVED USERS FROM CREATING TICKETS
 -- ============================================================
 
--- Trigger function: only approved users may create tickets.
+-- Trigger function: only approved accounts with the user role may create tickets.
 CREATE OR REPLACE FUNCTION public.prevent_unapproved_ticket_creation()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -239,11 +239,12 @@ BEGIN
         PERFORM 1
         FROM public.users
         WHERE id = NEW.user_id
+          AND role = 'user'
           AND account_status = 'approved';
 
         IF NOT FOUND THEN
             RAISE EXCEPTION
-                'Only approved users can create tickets.'
+                'Only approved accounts with the user role can create tickets.'
                 USING ERRCODE = '42501';
         END IF;
     END IF;

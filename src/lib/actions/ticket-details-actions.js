@@ -1,41 +1,11 @@
 "use server";
 
-import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
 import pool from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { normalizePositiveBigIntId as normalizeTicketId } from "@/lib/validation";
 import { detectXSS } from "@/lib/security.server";
-
-// =========================================
-// CACHE INVALIDATION
-// =========================================
-
-function invalidateTicketCaches(ticketId, ...relatedTickets) {
-  updateTag("tickets");
-  updateTag(`ticket:${ticketId}`);
-  updateTag(`ticket-comments:${ticketId}`);
-  updateTag("ticket-reports");
-
-  // Collect all affected users without duplicate invalidations.
-  const affectedUserIds = new Set();
-
-  for (const ticket of relatedTickets) {
-    if (ticket?.user_id) {
-      affectedUserIds.add(String(ticket.user_id));
-    }
-
-    if (ticket?.assigned_to) {
-      affectedUserIds.add(String(ticket.assigned_to));
-    }
-  }
-
-  // Invalidate ticket lists for the owner and affected agents.
-  for (const userId of affectedUserIds) {
-    updateTag(`tickets:${userId}`);
-  }
-}
 
 // =========================================
 // ADD TICKET COMMENT
@@ -147,9 +117,6 @@ export async function addTicketCommentAction(ticketId, prevState, formData) {
       };
     }
 
-    // Invalidate cached comments and ticket lists.
-    invalidateTicketCaches(normalizedId, result.rows[0]);
-
     return {
       message: "Message sent successfully.",
       type: "success",
@@ -208,7 +175,6 @@ export async function deleteTicketAction(ticketId) {
 
   // ticket_comments are automatically deleted because
   // ticket_comments.ticket_id uses ON DELETE CASCADE.
-  invalidateTicketCaches(normalizedId, deletedTicket);
 
   redirect("/tickets?flash=success&message=Ticket%20deleted%20successfully.");
 }
@@ -315,30 +281,19 @@ export async function assignTicketAction(ticketId, prevState, formData) {
     }
 
     // Update the assignment and ticket timestamp.
-    const updateResult = await client.query(
+    await client.query(
       `
         UPDATE public.tickets
         SET
           assigned_to = $2,
           updated_at = CURRENT_TIMESTAMP
         WHERE id = $1
-        RETURNING assigned_to::text AS assigned_to
       `,
       [normalizedId, assignedAgentId],
     );
 
     await client.query("COMMIT");
     transactionStarted = false;
-
-    const updatedTicket = updateResult.rows[0];
-
-    // =====================================
-    // CACHE INVALIDATION
-    // =====================================
-
-    invalidateTicketCaches(normalizedId, ticket, {
-      assigned_to: updatedTicket.assigned_to,
-    });
 
     return {
       message: assignedAgentId
@@ -456,12 +411,6 @@ export async function reportTicketAction(ticketId) {
       };
     }
 
-    // =====================================
-    // CACHE INVALIDATION
-    // =====================================
-
-    invalidateTicketCaches(normalizedId, ticket);
-
     return {
       message:
         "Ticket reported successfully. Administrators can now review it.",
@@ -523,9 +472,6 @@ export async function unreportTicketAction(ticketId) {
         message: "Ticket was not found or is no longer reported.",
       };
     }
-
-    // Invalidate cached reported tickets and ticket-related data.
-    invalidateTicketCaches(normalizedId, ticket);
 
     return {
       type: "success",
@@ -610,9 +556,6 @@ export async function updateTicketStatusAction(ticketId, nextStatus) {
         message: "Ticket was not found or you are not assigned to this ticket.",
       };
     }
-
-    // Invalidate all related ticket caches.
-    invalidateTicketCaches(normalizedId, ticket);
 
     return {
       type: "success",

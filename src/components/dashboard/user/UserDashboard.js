@@ -3,7 +3,7 @@ import TicketStatistics from "@/components/dashboard/TicketStatistics";
 import MyTickets from "@/components/dashboard/MyTickets";
 import ResolvedTickets from "@/components/dashboard/ResolvedTickets";
 
-import styles from "../RoleDashboard.module.css/"
+import styles from "../RoleDashboard.module.css/";
 
 export default function UserDashboard({
   user,

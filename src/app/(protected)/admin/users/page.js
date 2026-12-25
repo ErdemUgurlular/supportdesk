@@ -4,10 +4,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUserData } from "@/lib/dal/dashboard";
 import { canAccessAdminArea } from "@/lib/authorization";
 
-import {
-  getCachedAdminUsers,
-  getCachedAdminUserStats,
-} from "@/lib/admin-users";
+import { getAdminUsers, getAdminUserStats } from "@/lib/admin-users";
 
 import UsersPageContent from "@/components/admin/users/UsersPageContent";
 import { SuspenseFallback } from "@/components/layout/SuspenseFallback";
@@ -26,10 +23,9 @@ async function AdminUsersPageContent() {
     redirect("/dashboard");
   }
 
-  // Retrieve cached administrator data concurrently.
   const [usersData, stats] = await Promise.all([
-    getCachedAdminUsers(),
-    getCachedAdminUserStats(),
+    getAdminUsers(),
+    getAdminUserStats(),
   ]);
 
   return (

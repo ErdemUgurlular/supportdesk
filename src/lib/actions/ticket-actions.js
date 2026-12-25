@@ -1,6 +1,6 @@
 "use server";
 
-import { updateTag } from "next/cache";
+import { canCreateTicket } from "@/lib/authorization";
 import { redirect } from "next/navigation";
 
 import pool from "@/lib/db";
@@ -17,9 +17,9 @@ export async function createTicketAction(prevState, formData) {
   }
 
   // Only approved users can create tickets.
-  if (user.account_status?.toLowerCase() !== "approved") {
+  if (!canCreateTicket(user)) {
     return {
-      message: "Your account must be approved before creating tickets.",
+      message: "Only approved users with the user role can create tickets.",
       type: "error",
     };
   }
@@ -75,12 +75,6 @@ export async function createTicketAction(prevState, formData) {
       VALUES ($1, $2, $3, $4, $5)`,
       [title, description, priority, "open", user.id],
     );
-
-    // Immediately invalidate cached ticket and dashboard data.
-    updateTag("tickets");
-    updateTag(`tickets:${user.id}`);
-    updateTag("users");
-    updateTag(`user:${user.id}`);
 
     // Redirect after successful creation.
     redirect("/tickets?flash=success&message=Ticket%20created%20successfully.");

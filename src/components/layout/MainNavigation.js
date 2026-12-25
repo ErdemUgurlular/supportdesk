@@ -14,12 +14,7 @@ async function MainNavigationContent() {
   // Retrieve role-specific navigation links.
   const links = navigationItems[role] ?? navigationItems.guest;
 
-  return (
-    <MainNavigationClient 
-      user={user} 
-      links={links}
-    />
-  );
+  return <MainNavigationClient user={user} links={links} />;
 }
 
 export default function MainNavigation() {

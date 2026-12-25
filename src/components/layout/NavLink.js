@@ -12,8 +12,7 @@ export default function NavLink({ href, children }) {
   const [isDisabled, setIsDisabled] = useState(false);
 
   const isActive =
-    pathname === href ||
-    (href !== "/" && pathname.startsWith(`/${href}`));
+    pathname === href || (href !== "/" && pathname.startsWith(`/${href}`));
 
   // Disable nav links when navigation starts, enable when complete
   useEffect(() => {
@@ -42,10 +41,7 @@ export default function NavLink({ href, children }) {
 
     return () => {
       events.off("routeChangeStart", handleRouteChangeStart);
-      events.off(
-        "routeChangeComplete",
-        handleRouteChangeComplete,
-      );
+      events.off("routeChangeComplete", handleRouteChangeComplete);
       events.off("routeChangeError", handleRouteChangeError);
     };
   }, [router?.events]);

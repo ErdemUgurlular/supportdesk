@@ -10,7 +10,7 @@ import { normalizePositiveBigIntId as normalizeTicketId } from "@/lib/validation
 // TICKET DETAILS
 // =========================================
 
-async function getCachedTicketDetails(ticketId) {
+async function getTicketDetails(ticketId) {
   const result = await pool.query(
     `
       SELECT
@@ -61,7 +61,7 @@ async function getCachedTicketDetails(ticketId) {
 // TICKET COMMENTS
 // =========================================
 
-async function getCachedTicketComments(ticketId) {
+async function getTicketComments(ticketId) {
   const result = await pool.query(
     `
       SELECT
@@ -97,7 +97,6 @@ async function getCachedTicketComments(ticketId) {
 // =========================================
 
 export async function getTicketDetailsForCurrentUser(ticketId) {
-  // Always authenticate outside the persistent cache.
   const user = await getCurrentUser();
 
   if (!user) {
@@ -111,7 +110,7 @@ export async function getTicketDetailsForCurrentUser(ticketId) {
   }
 
   // Check ticket ownership/assignment against PostgreSQL.
-  // This query is intentionally NOT cached.
+
   const accessResult = await pool.query(
     `
       SELECT id
@@ -143,15 +142,15 @@ export async function getTicketDetailsForCurrentUser(ticketId) {
 
   // Only retrieve data after authorization succeeds.
   const [ticket, comments] = await Promise.all([
-    getCachedTicketDetails(normalizedId),
-    getCachedTicketComments(normalizedId),
+    getTicketDetails(normalizedId),
+    getTicketComments(normalizedId),
   ]);
 
   if (!ticket) {
     return null;
   }
 
-  const agents = user.role === "admin" ? await getCachedAgents() : [];
+  const agents = user.role === "admin" ? await getAgents() : [];
 
   return {
     ticket,
@@ -170,7 +169,7 @@ export async function getTicketDetailsForCurrentUser(ticketId) {
 // APPROVED AGENTS
 // =========================================
 
-async function getCachedAgents() {
+async function getAgents() {
   const result = await pool.query(
     `
       SELECT

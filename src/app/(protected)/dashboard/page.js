@@ -9,7 +9,6 @@ import AdminDashboard from "@/components/dashboard/admin/AdminDashboard";
 import { SuspenseFallback } from "@/components/layout/SuspenseFallback";
 
 async function DashboardPageContent() {
-  // Retrieve request-cached dashboard data.
   const data = await getDashboardData();
 
   if (!data) {

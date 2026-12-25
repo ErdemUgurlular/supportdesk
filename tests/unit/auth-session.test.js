@@ -25,7 +25,8 @@ import {
   signAccessToken,
 } from "../../src/lib/auth.js";
 
-const TEST_SESSION_SECRET = "vitest-session-secret-that-is-at-least-32-characters";
+const TEST_SESSION_SECRET =
+  "vitest-session-secret-that-is-at-least-32-characters";
 
 function createCookieStore(values = {}) {
   return {

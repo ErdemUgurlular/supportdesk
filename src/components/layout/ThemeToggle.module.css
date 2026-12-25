@@ -54,7 +54,8 @@
   display: none;
 }
 
-@media (min-width: 30rem) { /* 480px */
+@media (min-width: 30rem) {
+  /* 480px */
   .label {
     display: inline;
   }

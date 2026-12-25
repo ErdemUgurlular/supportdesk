@@ -108,7 +108,7 @@ export function validateFormInput(values, rules) {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(value.trim())) {
         fieldErrors.push(
-          fieldRules.messages?.email || "Please enter a valid email address"
+          fieldRules.messages?.email || "Please enter a valid email address",
         );
         isValid = false;
       }
@@ -118,7 +118,7 @@ export function validateFormInput(values, rules) {
     if (fieldRules.minLength && value.trim().length < fieldRules.minLength) {
       fieldErrors.push(
         fieldRules.messages?.minLength ||
-          `${field} must be at least ${fieldRules.minLength} characters`
+          `${field} must be at least ${fieldRules.minLength} characters`,
       );
       isValid = false;
     }
@@ -127,7 +127,7 @@ export function validateFormInput(values, rules) {
     if (fieldRules.maxLength && value.trim().length > fieldRules.maxLength) {
       fieldErrors.push(
         fieldRules.messages?.maxLength ||
-          `${field} must not exceed ${fieldRules.maxLength} characters`
+          `${field} must not exceed ${fieldRules.maxLength} characters`,
       );
       isValid = false;
     }
@@ -137,7 +137,7 @@ export function validateFormInput(values, rules) {
       const regex = new RegExp(fieldRules.pattern);
       if (!regex.test(value.trim())) {
         fieldErrors.push(
-          fieldRules.messages?.pattern || `${field} format is invalid`
+          fieldRules.messages?.pattern || `${field} format is invalid`,
         );
         isValid = false;
       }

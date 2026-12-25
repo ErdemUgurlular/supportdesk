@@ -81,9 +81,7 @@ export default function ErrorDisplay({
       aria-live="polite"
     >
       <div className={styles.errorContent}>
-        <div className={styles.errorIcon}>
-          {icon ?? config.icon}
-        </div>
+        <div className={styles.errorIcon}>{icon ?? config.icon}</div>
         <div className={styles.errorText}>
           {title && <h3 className={styles.errorTitle}>{title}</h3>}
           <p className={styles.errorMessage}>{message}</p>

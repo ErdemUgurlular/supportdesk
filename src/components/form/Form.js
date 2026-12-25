@@ -36,22 +36,17 @@ function FormField({
           required={element.required ?? true}
           rows={element.rows ?? 5}
           maxLength={element.maxLength}
-          className={
-            fieldErrors[element.name] ? styles.error : ""
-          }
+          className={fieldErrors[element.name] ? styles.error : ""}
           onBlur={() => {
             const values = {};
             formElements.forEach((el) => {
-              values[el.name] =
-                document.getElementById(el.id)?.value || "";
+              values[el.name] = document.getElementById(el.id)?.value || "";
             });
             validateFormInput(values, validationRules);
           }}
         />
         {fieldErrors[element.name] && (
-          <p className={styles.fieldError}>
-            {fieldErrors[element.name][0]}
-          </p>
+          <p className={styles.fieldError}>{fieldErrors[element.name][0]}</p>
         )}
       </div>
     );
@@ -66,14 +61,11 @@ function FormField({
           name={element.name}
           required={element.required ?? true}
           defaultValue=""
-          className={
-            fieldErrors[element.name] ? styles.error : ""
-          }
+          className={fieldErrors[element.name] ? styles.error : ""}
           onBlur={() => {
             const values = {};
             formElements.forEach((el) => {
-              values[el.name] =
-                document.getElementById(el.id)?.value || "";
+              values[el.name] = document.getElementById(el.id)?.value || "";
             });
             validateFormInput(values, validationRules);
           }}
@@ -88,9 +80,7 @@ function FormField({
           ))}
         </select>
         {fieldErrors[element.name] && (
-          <p className={styles.fieldError}>
-            {fieldErrors[element.name][0]}
-          </p>
+          <p className={styles.fieldError}>{fieldErrors[element.name][0]}</p>
         )}
       </div>
     );
@@ -112,17 +102,12 @@ function FormField({
           autoComplete={element.autoComplete}
           required={element.required ?? true}
           maxLength={element.maxLength}
-          className={
-            fieldErrors[element.name] ? styles.error : ""
-          }
-          onKeyDown={
-            element.type === "password" ? handleKeyDown : undefined
-          }
+          className={fieldErrors[element.name] ? styles.error : ""}
+          onKeyDown={element.type === "password" ? handleKeyDown : undefined}
           onBlur={() => {
             const values = {};
             formElements.forEach((el) => {
-              values[el.name] =
-                document.getElementById(el.id)?.value || "";
+              values[el.name] = document.getElementById(el.id)?.value || "";
             });
             validateFormInput(values, validationRules);
           }}
@@ -132,24 +117,18 @@ function FormField({
             <button
               type="button"
               onClick={setShowPassword}
-              aria-label={
-                showPassword ? "Hide password" : "Show password"
-              }
+              aria-label={showPassword ? "Hide password" : "Show password"}
               className={styles.passwordToggle}
             >
               {showPassword ? "🙈" : "👁️"}
             </button>
             {capsLock && (
-              <p className={styles.capsLockWarning}>
-                ⚠ Caps Lock is on
-              </p>
+              <p className={styles.capsLockWarning}>⚠ Caps Lock is on</p>
             )}
           </>
         )}
         {fieldErrors[element.name] && (
-          <p className={styles.fieldError}>
-            {fieldErrors[element.name][0]}
-          </p>
+          <p className={styles.fieldError}>{fieldErrors[element.name][0]}</p>
         )}
       </>
     </div>
@@ -190,7 +169,7 @@ export default function Form({
       setFieldErrors(errors || {});
       return isValid;
     },
-    [formElements, validationRules]
+    [formElements, validationRules],
   );
 
   // Wrap formAction to add validation
@@ -202,7 +181,7 @@ export default function Form({
       }
       return formAction(prevState, formData);
     },
-    [formAction, validateForm]
+    [formAction, validateForm],
   );
 
   return (

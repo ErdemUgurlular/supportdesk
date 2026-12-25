@@ -7,7 +7,11 @@ import DeleteTicketButton from "./DeleteTicketButton";
 import AgentAssignment from "./AgentAssignment";
 import ReportTicketButton from "./ReportTicketButton";
 import TicketStatusSelector from "./TicketStatusSelector";
-import { Skeleton, SkeletonCard, SkeletonTicket } from "@/components/layout/Skeleton";
+import {
+  Skeleton,
+  SkeletonCard,
+  SkeletonTicket,
+} from "@/components/layout/Skeleton";
 import { sanitizeText } from "@/lib/security.server";
 
 import styles from "./TicketDetails.module.css";
@@ -135,7 +139,9 @@ export default function TicketDetails({
           <div className={styles.descriptionSection}>
             <h3>Description</h3>
 
-            <p className={styles.description}>{sanitizeText(ticket.description)}</p>
+            <p className={styles.description}>
+              {sanitizeText(ticket.description)}
+            </p>
           </div>
 
           <div className={styles.metadata}>

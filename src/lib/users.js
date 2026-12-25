@@ -1,7 +1,5 @@
 import "server-only";
 
-import { updateTag } from "next/cache";
-
 import pool from "@/lib/db";
 
 // =========================================
@@ -53,9 +51,6 @@ export async function createPendingUser({ fullName, email, passwordHash }) {
     [fullName.trim(), normalizedEmail, passwordHash],
   );
 
-  // Update the users cache for admin
-  updateTag("admin-users");
-
   return result.rows[0];
 }
 
@@ -84,10 +79,10 @@ export async function getUserByEmail(email) {
 }
 
 // =========================================
-// CACHED USER PROFILE
+// USER PROFILE
 // =========================================
 
-async function getCachedUserProfileData(userId) {
+async function getUserProfileData(userId) {
   const result = await pool.query(
     `
       SELECT
@@ -120,10 +115,10 @@ async function getCachedUserProfileData(userId) {
 // PUBLIC FUNCTION
 // =========================================
 
-export async function getCachedUserProfile(userId) {
+export async function getUserProfile(userId) {
   if (!userId) {
     return null;
   }
 
-  return getCachedUserProfileData(String(userId));
+  return getUserProfileData(String(userId));
 }

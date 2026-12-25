@@ -181,18 +181,21 @@ export default function TicketChat({ comments, currentUserId, action }) {
             ref={formRef}
           />
 
-          {xssError && (
-            <p className={styles.fieldError}>
-              {xssError}
-            </p>
-          )}
+          {xssError && <p className={styles.fieldError}>{xssError}</p>}
 
           <SendButton />
         </div>
 
         {state.message && (
           <div className={styles.messageRow}>
-            <p className={state.type === "error" ? styles.errorMessage : styles.successMessage} role={state.type === "error" ? "alert" : "status"}>
+            <p
+              className={
+                state.type === "error"
+                  ? styles.errorMessage
+                  : styles.successMessage
+              }
+              role={state.type === "error" ? "alert" : "status"}
+            >
               {state.message}
             </p>
           </div>

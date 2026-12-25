@@ -22,6 +22,10 @@ export function canAccessProtectedRoutes(user) {
   return Boolean(user && isValidRole(user.role));
 }
 
+export function canCreateTicket(user) {
+  return user?.role === "user" && isApprovedAccountStatus(user.account_status);
+}
+
 export function canAccessAdminArea(user) {
   return canAccessProtectedRoutes(user) && user.role === "admin";
 }

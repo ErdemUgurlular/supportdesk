@@ -1,16 +1,11 @@
 "use server";
 
-import { updateTag } from "next/cache";
-
 import pool from "@/lib/db";
 import { canAccessAdminArea, VALID_ROLES } from "@/lib/authorization";
 
 import { getCurrentUserData } from "@/lib/dal/dashboard";
 
-import {
-  getCachedAdminUsers,
-  getCachedAdminUserStats,
-} from "@/lib/admin-users";
+import { getAdminUsers, getAdminUserStats } from "@/lib/admin-users";
 
 // =========================================
 // CONSTANTS
@@ -57,27 +52,13 @@ function validateUserId(value) {
 }
 
 // =========================================
-// CACHE INVALIDATION
-// =========================================
-
-function invalidateUserManagement(userId) {
-  updateTag("admin-users");
-
-  updateTag(`user:${userId}`);
-  updateTag("users");
-  updateTag("tickets");
-  updateTag("ticket-reports");
-  updateTag("ticket-comments");
-}
-
-// =========================================
 // GET ADMIN USERS
 // =========================================
 
 export async function getAdminUsersData(filters = {}) {
   await requireAdmin();
 
-  return getCachedAdminUsers({
+  return getAdminUsers({
     search: filters.search ?? "",
     role: filters.role ?? "all",
     status: filters.status ?? "all",
@@ -93,7 +74,7 @@ export async function getAdminUsersData(filters = {}) {
 export async function getAdminUserStatsData() {
   await requireAdmin();
 
-  return getCachedAdminUserStats();
+  return getAdminUserStats();
 }
 
 // =========================================
@@ -110,8 +91,6 @@ export async function updateAccountStatus(userId, status) {
   }
 
   const client = await pool.connect();
-
-  let changed = false;
 
   try {
     await client.query("BEGIN");
@@ -192,8 +171,6 @@ export async function updateAccountStatus(userId, status) {
     );
 
     await client.query("COMMIT");
-
-    changed = true;
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
@@ -201,13 +178,9 @@ export async function updateAccountStatus(userId, status) {
     client.release();
   }
 
-  if (changed) {
-    invalidateUserManagement(id);
-  }
-
   return {
     success: true,
-    changed,
+    changed: true,
     message: `Account ${status} successfully.`,
   };
 }
@@ -226,8 +199,6 @@ export async function updateUserRole(userId, role) {
   }
 
   const client = await pool.connect();
-
-  let changed = false;
 
   try {
     await client.query("BEGIN");
@@ -309,8 +280,6 @@ export async function updateUserRole(userId, role) {
     );
 
     await client.query("COMMIT");
-
-    changed = true;
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
@@ -318,13 +287,9 @@ export async function updateUserRole(userId, role) {
     client.release();
   }
 
-  if (changed) {
-    invalidateUserManagement(id);
-  }
-
   return {
     success: true,
-    changed,
+    changed: true,
     message: "User role updated successfully.",
   };
 }
@@ -420,9 +385,6 @@ export async function deleteUser(userId) {
   } finally {
     client.release();
   }
-
-  // Invalidate user-management and affected user caches.
-  invalidateUserManagement(id);
 
   return {
     success: true,

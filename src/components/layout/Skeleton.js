@@ -5,7 +5,13 @@ import styles from "./Skeleton.module.css";
 export function Skeleton({ className, variant = "text" }) {
   const cls = `${styles.skeleton} ${styles[variant]} ${className ?? ""}`;
 
-  return <span className={cls} data-testid={`skeleton-${variant}`} aria-hidden="true" />;
+  return (
+    <span
+      className={cls}
+      data-testid={`skeleton-${variant}`}
+      aria-hidden="true"
+    />
+  );
 }
 
 export function SkeletonText({ count = 3, className }) {

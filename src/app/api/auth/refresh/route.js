@@ -13,7 +13,7 @@ import {
   REFRESH_TTL_SECONDS,
   signAccessToken,
   hashRefreshToken,
-  getSessionSecret
+  getSessionSecret,
 } from "@/lib/auth";
 
 const EARLY_REFRESH_SECONDS = 5 * 60;
@@ -49,11 +49,9 @@ export async function POST() {
 
   if (accessToken) {
     try {
-      const { payload } = await jwtVerify(
-        accessToken,
-        getSessionSecret(),
-        { algorithms: ["HS256"] },
-      );
+      const { payload } = await jwtVerify(accessToken, getSessionSecret(), {
+        algorithms: ["HS256"],
+      });
 
       const now = Math.floor(Date.now() / 1000);
       const remainingTime = payload.exp - now;

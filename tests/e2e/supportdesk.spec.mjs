@@ -87,17 +87,30 @@ test("guest is redirected to login", async ({ page }) => {
 });
 test("incorrect password is rejected", async ({ page }) => {
   await login(page, "user", "incorrect-password");
-  await expect(page.getByText("Invalid email or password.", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("Invalid email or password.", { exact: true }),
+  ).toBeVisible();
 });
 test("pending account cannot log in", async ({ page }) => {
   await login(page, "pending");
-  await expect(page.getByText("Your account is awaiting administrator approval.", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("Your account is awaiting administrator approval.", {
+      exact: true,
+    }),
+  ).toBeVisible();
 });
 test("normal user cannot open admin users page", async ({ page }) => {
   await approvedLogin(page, "user");
   await page.goto("/admin/users");
   await expect(page).toHaveURL(/\/dashboard\/?$/);
 });
+for (const role of ["agent", "admin"]) {
+  test(role + " cannot open the create ticket form", async ({ page }) => {
+    await approvedLogin(page, role);
+    await page.goto("/tickets/new");
+    await expect(page).toHaveURL(/\/dashboard\/?$/);
+  });
+}
 test("ticket lifecycle: create, view, report", async ({ page }) => {
   await approvedLogin(page, "user");
   const title = `E2E printer ${suffix}`;
@@ -106,25 +119,33 @@ test("ticket lifecycle: create, view, report", async ({ page }) => {
   await page.getByLabel("Ticket Title").fill(title);
   await page.getByLabel("Description").fill("Printer is not responding.");
   await page.getByLabel("Priority").selectOption("high");
-  await page.getByRole("button", { name: "Create Ticket", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Create Ticket", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/tickets\/?$/);
   await page.getByRole("link", { name: title, exact: true }).click();
-  await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: title, exact: true }),
+  ).toBeVisible();
   const ticketId = new URL(page.url()).pathname.split("/").pop();
   // Report ticket
-  await page.getByRole("button", { name: "Report Ticket", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Report Ticket", exact: true })
+    .click();
   await page.waitForTimeout(1000);
   // Verify ticket reported in DB.
   await expect
     .poll(async () => {
-      const result = await pool.query("SELECT report_status FROM public.tickets WHERE id=$1", [
-        ticketId,
-      ]);
+      const result = await pool.query(
+        "SELECT report_status FROM public.tickets WHERE id=$1",
+        [ticketId],
+      );
       return result.rows[0]?.report_status === true;
     })
     .toBe(true);
   // Cleanup
-  await pool.query("UPDATE public.tickets SET report_status = FALSE WHERE id=$1", [
-    ticketId,
-  ]);
+  await pool.query(
+    "UPDATE public.tickets SET report_status = FALSE WHERE id=$1",
+    [ticketId],
+  );
 });

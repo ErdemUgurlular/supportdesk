@@ -1,3 +1,6 @@
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth";
+import { canCreateTicket } from "@/lib/authorization";
 import Form from "@/components/form/Form.js";
 
 import { createTicketAction } from "@/lib/actions/ticket-actions";
@@ -5,7 +8,11 @@ import { ticketFormElements } from "@/lib/form-elements/new-ticket-form-elements
 
 import styles from "./page.module.css";
 
-export default function NewTicketPage() {
+export default async function NewTicketPage() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  if (!canCreateTicket(user)) redirect("/dashboard");
+
   return (
     <div className={styles.page}>
       <Form

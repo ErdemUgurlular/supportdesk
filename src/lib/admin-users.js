@@ -14,7 +14,7 @@ const MAX_PAGE_SIZE = 50;
 // GET ADMIN USERS
 // =========================================
 
-export async function getCachedAdminUsers({
+export async function getAdminUsers({
   search = "",
   role = "all",
   status = "all",
@@ -29,7 +29,9 @@ export async function getCachedAdminUsers({
 
   const normalizedRole = VALID_ROLES.includes(role) ? role : "all";
 
-  const normalizedStatus = VALID_ACCOUNT_STATUSES.includes(status) ? status : "all";
+  const normalizedStatus = VALID_ACCOUNT_STATUSES.includes(status)
+    ? status
+    : "all";
 
   const currentPage = Math.max(1, Math.floor(Number(page) || 1));
 
@@ -123,7 +125,7 @@ export async function getCachedAdminUsers({
 // GET USER STATISTICS
 // =========================================
 
-export async function getCachedAdminUserStats() {
+export async function getAdminUserStats() {
   const result = await pool.query(`
     SELECT
       COUNT(*)::int AS total_users,

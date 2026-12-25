@@ -6,16 +6,23 @@ import { defineConfig } from "vitest/config";
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
-  plugins: [{
-    name: 'supportdesk-jsx',
-    enforce: 'pre',
-    async transform(code, id) {
-      const file = id.split('?')[0];
-      const relative = path.relative(projectRoot, file).replaceAll('\\', '/');
-      if (!/^(src\/|tests\/).*\.(js|jsx)$/.test(relative)) return;
-      return transform(code, { loader: 'jsx', jsx: 'automatic', sourcemap: true, sourcefile: file });
+  plugins: [
+    {
+      name: "supportdesk-jsx",
+      enforce: "pre",
+      async transform(code, id) {
+        const file = id.split("?")[0];
+        const relative = path.relative(projectRoot, file).replaceAll("\\", "/");
+        if (!/^(src\/|tests\/).*\.(js|jsx)$/.test(relative)) return;
+        return transform(code, {
+          loader: "jsx",
+          jsx: "automatic",
+          sourcemap: true,
+          sourcefile: file,
+        });
+      },
     },
-  }],
+  ],
   resolve: {
     alias: {
       "@": path.resolve(projectRoot, "src"),
@@ -24,7 +31,10 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
-    include: ["tests/unit/**/*.test.{js,jsx}", "tests/components/**/*.test.{js,jsx}"],
+    include: [
+      "tests/unit/**/*.test.{js,jsx}",
+      "tests/components/**/*.test.{js,jsx}",
+    ],
     clearMocks: true,
     restoreMocks: true,
     setupFiles: ["tests/components/setup.js"],

@@ -11,7 +11,7 @@ import pool from "@/lib/db";
 // REPORTED TICKETS
 // =========================================
 
-async function getCachedReportedTickets() {
+async function queryReportedTickets() {
   const result = await pool.query(
     `
       SELECT
@@ -58,7 +58,6 @@ async function getCachedReportedTickets() {
 // =========================================
 
 export async function getReportedTickets() {
-  // Authenticate outside the persistent cache.
   const user = await getCurrentUser();
 
   if (!user) {
@@ -70,5 +69,5 @@ export async function getReportedTickets() {
     redirect("/dashboard");
   }
 
-  return getCachedReportedTickets();
+  return queryReportedTickets();
 }

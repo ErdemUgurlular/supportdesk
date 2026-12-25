@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getCurrentUser } from "@/lib/auth";
-import { getCachedTicketsForIdentity } from "@/lib/dal/cached-tickets";
+import { getTickets } from "@/lib/tickets";
 import { TICKET_MODE_BY_ROLE } from "@/lib/authorization";
 
 function getSingleValue(value) {
@@ -56,10 +56,9 @@ export async function getTicketsForCurrentUser(filters = {}) {
   const page = normalizePage(filters.page);
   const paginate = filters.paginate !== false;
 
-  // 4. Retrieve persistent cached ticket data.
-  return getCachedTicketsForIdentity(
-    String(user.id),
-    user.role,
+  return getTickets({
+    userId: String(user.id),
+    role: user.role,
     mode,
     search,
     status,
@@ -67,5 +66,5 @@ export async function getTicketsForCurrentUser(filters = {}) {
     sort,
     page,
     paginate,
-  );
+  });
 }

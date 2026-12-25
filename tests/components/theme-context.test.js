@@ -24,7 +24,10 @@ const localStorageMock = (() => {
   };
 })();
 
-Object.defineProperty(global, "localStorage", { value: localStorageMock, writable: true });
+Object.defineProperty(global, "localStorage", {
+  value: localStorageMock,
+  writable: true,
+});
 
 // Mock matchMedia
 const matchMediaMock = vi.fn(() => ({
@@ -33,7 +36,10 @@ const matchMediaMock = vi.fn(() => ({
   removeEventListener: vi.fn(),
 }));
 
-Object.defineProperty(window, "matchMedia", { value: matchMediaMock, writable: true });
+Object.defineProperty(window, "matchMedia", {
+  value: matchMediaMock,
+  writable: true,
+});
 
 // Mock document.documentElement.classList
 const classListMock = {
@@ -173,7 +179,10 @@ describe("ThemeProvider", () => {
       expect(capturedTheme).toBe("dark");
     });
 
-    expect(localStorageMock.setItem).toHaveBeenCalledWith("supportdesk-theme", "dark");
+    expect(localStorageMock.setItem).toHaveBeenCalledWith(
+      "supportdesk-theme",
+      "dark",
+    );
   });
 
   it("toggleTheme cycles through themes", async () => {
@@ -243,7 +252,9 @@ describe("ThemeProvider", () => {
   });
 
   it("throws error when useTheme is used outside provider", () => {
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
 
     function TestComponent() {
       useTheme();
@@ -251,7 +262,7 @@ describe("ThemeProvider", () => {
     }
 
     expect(() => render(<TestComponent />)).toThrow(
-      "useTheme must be used within a ThemeProvider"
+      "useTheme must be used within a ThemeProvider",
     );
 
     consoleError.mockRestore();

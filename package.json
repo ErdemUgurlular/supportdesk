@@ -6,12 +6,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "format": "prettier --write src scripts tests *.mjs",
+    "format:check": "prettier --check src scripts tests *.mjs",
     "lint": "eslint . --max-warnings 0",
     "db:cleanup:sessions": "node scripts/cleanup-sessions.mjs",
     "db:cleanup:rate-limits": "node scripts/cleanup-rate-limit.mjs",
     "db:cleanup": "npm run db:cleanup:sessions && npm run db:cleanup:rate-limits",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "vitest run tests/unit",
+    "test:watch": "vitest tests/unit",
     "test:coverage": "vitest run --coverage",
     "db:test:setup": "node scripts/setup-test-db.mjs",
     "test:integration": "node ./node_modules/vitest/vitest.mjs run --config vitest.integration.config.mjs",
@@ -46,6 +48,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "jsdom": "^29.1.1",
+    "prettier": "3.10.3",
     "vitest": "^5.1.2"
   }
 }

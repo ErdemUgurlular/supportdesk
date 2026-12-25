@@ -76,7 +76,7 @@ npm ci
 
 ### 2. Create the development database
 
-Create a database named `supportdesk` owned by your development PostgreSQL role. Connect to it in pgAdmin and execute sections 1–6 of [the setup script](SupportDesk_database_setup.sql). The script creates the tables, indexes and triggers inside the selected database. Sections 7 and 8 contain commented examples for administrator setup and sample tickets.
+Create a database named `supportdesk` owned by your development PostgreSQL role. Connect to it in pgAdmin and execute sections 1–6 of [the setup script](SupportDesk_database_setup.sql). The script creates the tables, indexes and triggers inside the selected database. For an existing database, rerun section 6 to apply the ticket creation rule. Sections 7 and 8 contain commented examples for administrator setup and sample tickets.
 
 ### 3. Configure the environment
 
@@ -152,10 +152,11 @@ The setup script verifies the database name and skips administrator promotion an
 
 | Command | Purpose |
 | --- | --- |
+| `npm run format` / `npm run format:check` | Format source, tests and scripts or check formatting without writing |
 | `npm run lint` | Strict ESLint check (zero warnings allowed) |
 | `npm test` | Unit tests |
 | `npm run test:watch` | Unit test watch mode |
-| `npm run test:coverage` | Unit test coverage report |
+| `npm run test:coverage` | Unit and component coverage report |
 | `npm run test:integration` | PostgreSQL integration tests |
 | `npm run test:components` | React component tests |
 | `npm run test:components:watch` | Component watch mode |
@@ -166,7 +167,7 @@ The setup script verifies the database name and skips administrator promotion an
 
 ### Continuous integration
 
-Pushes to `main` and pull requests targeting it run [CI](.github/workflows/ci.yml). The workflow installs locked dependencies, checks lint, runs unit and component tests, initializes a temporary PostgreSQL database, runs integration and browser tests, and checks the production build. Look for the Playwright report and failure artifacts on the workflow run.
+Pushes to `main` and pull requests targeting it run [CI](.github/workflows/ci.yml). The workflow installs locked dependencies, checks formatting and lint, runs unit and component tests, initializes a temporary PostgreSQL database, runs integration and browser tests, and checks the production build. Look for the Playwright report and failure artifacts on the workflow run.
 
 ## Architecture
 

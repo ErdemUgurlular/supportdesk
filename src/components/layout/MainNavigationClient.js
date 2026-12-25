@@ -21,7 +21,7 @@ export default function MainNavigationClient({ user, links }) {
     function handleClickOutside(event) {
       const clickedDropdown = dropdownRef.current?.contains(event.target);
       const clickedButton = buttonRef.current?.contains(event.target);
-      
+
       if (!clickedDropdown && !clickedButton) {
         setIsMenuOpen(false);
       }
@@ -50,7 +50,9 @@ export default function MainNavigationClient({ user, links }) {
     <header className={styles.header}>
       <div className={styles.navigationContainer}>
         <Link href="/" className={styles.logo} aria-label="SupportDesk Home">
-          <span className={styles.logoIcon} aria-hidden="true">S</span>
+          <span className={styles.logoIcon} aria-hidden="true">
+            S
+          </span>
           <span>SupportDesk</span>
         </Link>
 
@@ -80,19 +82,39 @@ export default function MainNavigationClient({ user, links }) {
         <button
           ref={buttonRef}
           className={styles.menuButton}
-          onClick={() => setIsMenuOpen(prev => !prev)}
+          onClick={() => setIsMenuOpen((prev) => !prev)}
           aria-expanded={isMenuOpen}
           aria-controls="navigation-menu"
-          aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-label={
+            isMenuOpen ? "Close navigation menu" : "Open navigation menu"
+          }
           type="button"
         >
           <span className={styles.menuIcon} aria-hidden="true">
             {isMenuOpen ? (
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M18 6L6 18M6 6l12 12" />
               </svg>
             ) : (
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M3 12h18M3 6h18M3 18h18" />
               </svg>
             )}
@@ -101,7 +123,7 @@ export default function MainNavigationClient({ user, links }) {
         </button>
 
         {/* Mobile Navigation Dropdown */}
-        <div 
+        <div
           ref={dropdownRef}
           id="navigation-menu"
           className={`${styles.mobileNav} ${isMenuOpen ? styles.navOpen : ""}`}
@@ -110,10 +132,7 @@ export default function MainNavigationClient({ user, links }) {
           <ul className={styles.navigationList}>
             {links.map((link) => (
               <li key={link.href}>
-                <NavLink 
-                  href={link.href} 
-                  onClick={() => setIsMenuOpen(false)}
-                >
+                <NavLink href={link.href} onClick={() => setIsMenuOpen(false)}>
                   {link.label}
                 </NavLink>
               </li>
@@ -125,9 +144,9 @@ export default function MainNavigationClient({ user, links }) {
                   <ThemeToggle />
                 </li>
                 <li>
-                  <LogoutButton 
-                    className={styles.logoutButton} 
-                    onClick={() => setIsMenuOpen(false)} 
+                  <LogoutButton
+                    className={styles.logoutButton}
+                    onClick={() => setIsMenuOpen(false)}
                   />
                 </li>
               </>

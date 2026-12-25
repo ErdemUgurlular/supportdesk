@@ -62,7 +62,9 @@ describe("getFilteredTickets", () => {
   });
 
   it("searches case-insensitively in ticket titles and descriptions", async () => {
-    const titleResult = await getFilteredTickets(tickets, { search: "PRINTER" });
+    const titleResult = await getFilteredTickets(tickets, {
+      search: "PRINTER",
+    });
     const descriptionResult = await getFilteredTickets(tickets, {
       search: "authentication error",
     });
@@ -82,7 +84,9 @@ describe("getFilteredTickets", () => {
 
     expect(idResult.tickets.map((ticket) => ticket.id)).toEqual([103]);
     expect(creatorResult.tickets.map((ticket) => ticket.id)).toEqual([101]);
-    expect(assigneeResult.tickets.map((ticket) => ticket.id)).toEqual([102, 101]);
+    expect(assigneeResult.tickets.map((ticket) => ticket.id)).toEqual([
+      102, 101,
+    ]);
   });
 
   it("normalizes and combines status, priority, and search filters", async () => {
@@ -138,11 +142,7 @@ describe("getFilteredTickets", () => {
   it("paginates results and clamps a page beyond the last page", async () => {
     const firstPage = await getFilteredTickets(tickets, { page: "1" }, 2);
     const secondPage = await getFilteredTickets(tickets, { page: "2" }, 2);
-    const beyondLastPage = await getFilteredTickets(
-      tickets,
-      { page: "99" },
-      2,
-    );
+    const beyondLastPage = await getFilteredTickets(tickets, { page: "99" }, 2);
 
     expect(firstPage.tickets.map((ticket) => ticket.id)).toEqual([102, 103]);
     expect(secondPage.tickets.map((ticket) => ticket.id)).toEqual([101, 104]);

@@ -13,9 +13,6 @@ import { randomUUID } from "node:crypto";
 const mocks = vi.hoisted(() => ({
   cookieValues: new Map(),
   currentUserOverride: undefined,
-  updateTag: vi.fn(),
-  cacheTag: vi.fn(),
-  cacheLife: vi.fn(),
 }));
 
 vi.mock("next/headers", () => ({
@@ -39,11 +36,7 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 
-vi.mock("next/cache", () => ({
-  updateTag: mocks.updateTag,
-  cacheTag: mocks.cacheTag,
-  cacheLife: mocks.cacheLife,
-}));
+import { createTicketAction } from "@/lib/actions/ticket-actions";
 
 vi.mock("@/lib/auth", async (importOriginal) => {
   const actual = await importOriginal();
@@ -59,6 +52,7 @@ vi.mock("@/lib/auth", async (importOriginal) => {
 });
 
 import pool from "@/lib/db";
+import { getDashboardData } from "@/lib/dal/dashboard";
 import {
   ACCESS_COOKIE,
   REFRESH_COOKIE,
@@ -195,7 +189,6 @@ beforeAll(async () => {
 beforeEach(() => {
   mocks.cookieValues.clear();
   mocks.currentUserOverride = undefined;
-  mocks.updateTag.mockReset();
 });
 
 afterEach(async () => {
@@ -221,7 +214,6 @@ describe("PostgreSQL integration: user registration and account constraints", ()
     expect(createdUser.email).toBe(email.trim().toLowerCase());
     expect(createdUser.role).toBe("user");
     expect(createdUser.account_status).toBe("pending");
-    expect(mocks.updateTag).toHaveBeenCalledWith("admin-users");
 
     const foundUser = await getUserByEmail(email.trim());
     expect(foundUser).toMatchObject({
@@ -273,6 +265,29 @@ describe("PostgreSQL integration: user registration and account constraints", ()
     ).rejects.toMatchObject({ code: "23514" });
   });
 
+  it.each(["agent", "admin"])(
+    "rejects ticket creation by an approved %s in both the action and database",
+    async (role) => {
+      const account = await createUser({ role });
+      mocks.currentUserOverride = account;
+      const form = makeFormData({
+        title: "Printer issue",
+        description: "The printer is offline.",
+        priority: "medium",
+      });
+      await expect(createTicketAction(null, form)).resolves.toMatchObject({
+        type: "error",
+        message: expect.stringContaining("user role"),
+      });
+      await expect(
+        pool.query(
+          "INSERT INTO public.tickets (title,description,user_id) VALUES ($1,$2,$3)",
+          [form.get("title"), form.get("description"), account.id],
+        ),
+      ).rejects.toMatchObject({ code: "42501" });
+    },
+  );
+
   it("blocks pending users from creating tickets through the database trigger", async () => {
     const pendingUser = await createUser({ status: "pending" });
 
@@ -291,7 +306,23 @@ describe("PostgreSQL integration: ticket access and queries", () => {
     // Clean up any leftover tickets from E2E tests to ensure test isolation.
     await pool.query("DELETE FROM public.ticket_comments");
     await pool.query("DELETE FROM public.tickets");
-    await pool.query("DELETE FROM public.users WHERE email LIKE '%@example.test'");
+    await pool.query(
+      "DELETE FROM public.users WHERE email LIKE '%@example.test'",
+    );
+  });
+
+  it("loads dashboard totals and previews for the signed-in owner", async () => {
+    const owner = await createUser();
+    const other = await createUser();
+    mocks.currentUserOverride = owner;
+    await createTicket({ ownerId: owner.id, title: "Own request" });
+    await createTicket({ ownerId: other.id, title: "Other request" });
+
+    const dashboard = await getDashboardData();
+    expect(dashboard.statistics).toMatchObject({ total: 1, open: 1 });
+    expect(dashboard.activeTickets.map((ticket) => ticket.title)).toEqual([
+      "Own request",
+    ]);
   });
 
   it("returns tickets according to the actual user, agent, and admin scopes", async () => {

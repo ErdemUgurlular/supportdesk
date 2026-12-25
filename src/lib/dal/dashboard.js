@@ -1,8 +1,8 @@
 import "server-only";
 
 import { getCurrentUser } from "@/lib/auth";
-import { getCachedUserProfile } from "@/lib/users";
-import { getCachedTicketsForIdentity } from "@/lib/dal/cached-tickets";
+import { getUserProfile } from "@/lib/users";
+import { getTickets } from "@/lib/tickets";
 import { TICKET_MODE_BY_ROLE } from "@/lib/authorization";
 
 function normalizeStatus(status) {
@@ -16,23 +16,13 @@ function normalizeStatus(status) {
 // DASHBOARD DATA
 // =========================================
 
-async function getCachedDashboardData(userId, role) {
+async function loadDashboardData(userId, role) {
   const mode = TICKET_MODE_BY_ROLE[role];
 
   const [profile, result] = await Promise.all([
-    getCachedUserProfile(userId),
+    getUserProfile(userId),
 
-    getCachedTicketsForIdentity(
-      userId,
-      role,
-      mode,
-      "",
-      "all",
-      "all",
-      "newest",
-      1,
-      false,
-    ),
+    getTickets({ userId, role, mode, paginate: false }),
   ]);
 
   if (!profile || !result) {
@@ -87,14 +77,13 @@ async function getCachedDashboardData(userId, role) {
 // =========================================
 
 export async function getDashboardData() {
-  // Always validate the current session outside the cache.
   const user = await getCurrentUser();
 
   if (!user || !TICKET_MODE_BY_ROLE[user.role]) {
     return null;
   }
 
-  return getCachedDashboardData(String(user.id), user.role);
+  return loadDashboardData(String(user.id), user.role);
 }
 
 // =========================================
@@ -102,14 +91,13 @@ export async function getDashboardData() {
 // =========================================
 
 export async function getCurrentUserData() {
-  // Validate the session outside the cache.
   const user = await getCurrentUser();
 
   if (!user || !TICKET_MODE_BY_ROLE[user.role]) {
     return null;
   }
 
-  const profile = await getCachedUserProfile(String(user.id));
+  const profile = await getUserProfile(String(user.id));
 
   if (!profile) {
     return null;

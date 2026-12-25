@@ -1,6 +1,10 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { act, render, screen } from "@testing-library/react";
-import { NotificationProvider, useNotifications, NOTIFICATION_TYPES } from "@/lib/notifications";
+import {
+  NotificationProvider,
+  useNotifications,
+  NOTIFICATION_TYPES,
+} from "@/lib/notifications";
 import Toast from "@/components/layout/Toast";
 import ToastContainer from "@/components/layout/ToastContainer";
 
@@ -15,11 +19,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 const renderWithProvider = (ui) => {
-  return render(
-    <NotificationProvider>
-      {ui}
-    </NotificationProvider>
-  );
+  return render(<NotificationProvider>{ui}</NotificationProvider>);
 };
 
 describe("Notification Provider & Hook", () => {
@@ -52,7 +52,8 @@ describe("Notification Provider & Hook", () => {
     let notifications;
 
     function TestComponent() {
-      const { showNotification: showNotif, notifications: notifs } = useNotifications();
+      const { showNotification: showNotif, notifications: notifs } =
+        useNotifications();
       showNotification = showNotif;
       notifications = notifs;
       return <div data-testid="notif-count">{notifications.length}</div>;
@@ -76,7 +77,11 @@ describe("Notification Provider & Hook", () => {
     let id1;
 
     function TestComponent() {
-      const { showNotification: showNotif, dismissNotification: dismissNotif, notifications } = useNotifications();
+      const {
+        showNotification: showNotif,
+        dismissNotification: dismissNotif,
+        notifications,
+      } = useNotifications();
       showNotification = showNotif;
       dismissNotification = dismissNotif;
       return <div data-testid="notif-count">{notifications.length}</div>;
@@ -103,7 +108,11 @@ describe("Notification Provider & Hook", () => {
     let notifications;
 
     function TestComponent() {
-      const { showNotification: showNotif, dismissAllNotifications: dismissAll, notifications: notifs } = useNotifications();
+      const {
+        showNotification: showNotif,
+        dismissAllNotifications: dismissAll,
+        notifications: notifs,
+      } = useNotifications();
       showNotification = showNotif;
       dismissAllNotifications = dismissAll;
       notifications = notifs;
@@ -127,8 +136,14 @@ describe("Toast Component", () => {
   it("renders success toast with icon and message", () => {
     render(
       <NotificationProvider>
-        <Toast notification={{ id: "1", type: "success", message: "Ticket created successfully!" }} />
-      </NotificationProvider>
+        <Toast
+          notification={{
+            id: "1",
+            type: "success",
+            message: "Ticket created successfully!",
+          }}
+        />
+      </NotificationProvider>,
     );
 
     const toast = screen.getByRole("alert");
@@ -139,18 +154,32 @@ describe("Toast Component", () => {
   it("renders error toast", () => {
     render(
       <NotificationProvider>
-        <Toast notification={{ id: "2", type: "error", message: "Invalid email or password." }} />
-      </NotificationProvider>
+        <Toast
+          notification={{
+            id: "2",
+            type: "error",
+            message: "Invalid email or password.",
+          }}
+        />
+      </NotificationProvider>,
     );
 
-    expect(screen.getByRole("alert")).toHaveTextContent("Invalid email or password.");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Invalid email or password.",
+    );
   });
 
   it("renders warning toast", () => {
     render(
       <NotificationProvider>
-        <Toast notification={{ id: "3", type: "warning", message: "Warning message" }} />
-      </NotificationProvider>
+        <Toast
+          notification={{
+            id: "3",
+            type: "warning",
+            message: "Warning message",
+          }}
+        />
+      </NotificationProvider>,
     );
 
     expect(screen.getByRole("alert")).toHaveTextContent("Warning message");
@@ -159,8 +188,10 @@ describe("Toast Component", () => {
   it("renders info toast", () => {
     render(
       <NotificationProvider>
-        <Toast notification={{ id: "4", type: "info", message: "Info message" }} />
-      </NotificationProvider>
+        <Toast
+          notification={{ id: "4", type: "info", message: "Info message" }}
+        />
+      </NotificationProvider>,
     );
 
     expect(screen.getByRole("alert")).toHaveTextContent("Info message");
@@ -172,7 +203,7 @@ describe("ToastContainer Component", () => {
     render(
       <NotificationProvider>
         <ToastContainer />
-      </NotificationProvider>
+      </NotificationProvider>,
     );
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -191,7 +222,7 @@ describe("ToastContainer Component", () => {
       <NotificationProvider>
         <TestComponent />
         <ToastContainer />
-      </NotificationProvider>
+      </NotificationProvider>,
     );
 
     act(() => {

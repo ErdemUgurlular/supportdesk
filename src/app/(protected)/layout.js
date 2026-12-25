@@ -8,11 +8,10 @@ import { SuspenseFallback } from "@/components/layout/SuspenseFallback";
 
 export default async function ProtectedLayout({ children }) {
   const user = await getCurrentUser();
-  const isAdmin = user?.role === "admin";
 
   return (
     <Suspense fallback={<SuspenseFallback variant="default" />}>
-      <KeyboardShortcutsProvider isAdmin={isAdmin}>
+      <KeyboardShortcutsProvider role={user?.role}>
         <ProtectedGate>{children}</ProtectedGate>
       </KeyboardShortcutsProvider>
     </Suspense>
