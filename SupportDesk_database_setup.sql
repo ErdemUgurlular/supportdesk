@@ -5,10 +5,10 @@
 -- Run this script in pgAdmin's Query Tool while connected to the
 -- SupportDesk database.
 --
--- Sections 1-8 create the application schema,
+-- Sections 1-6 create the application schema,
 -- constraints, indexes and triggers.
 --
--- Section 9 contains optional first-admin promotion
+-- Sections 7 and 8 contain first-admin promotion
 -- and sample ticket data.
 --
 -- Execute the schema sections first.
@@ -153,6 +153,10 @@ CREATE TABLE IF NOT EXISTS public.tickets (
         CHECK (LENGTH(TRIM(description)) > 0)
 );
 
+-- Apply to both new and existing ticket tables.
+ALTER TABLE public.tickets
+    ADD COLUMN IF NOT EXISTS report_status BOOLEAN NOT NULL DEFAULT FALSE;
+
 -- Indexes for common queries.
 CREATE INDEX IF NOT EXISTS idx_tickets_user_id ON public.tickets(user_id);
 CREATE INDEX IF NOT EXISTS idx_tickets_assigned_to ON public.tickets(assigned_to);
@@ -255,6 +259,14 @@ CREATE TRIGGER trigger_prevent_unapproved_ticket
 
 
 -- ============================================================
+-- Authentication rate limits. Each identifier has one active window.
+CREATE TABLE IF NOT EXISTS public.auth_rate_limits (
+    key_hash TEXT PRIMARY KEY,
+    attempts INTEGER NOT NULL CHECK (attempts >= 0),
+    expires_at TIMESTAMPTZ NOT NULL
+);
+
+-- ============================================================
 -- 7. FIRST ADMIN PROMOTION (REQUIRED ONCE)
 -- ============================================================
 
@@ -285,8 +297,3 @@ CREATE TRIGGER trigger_prevent_unapproved_ticket
 --   ('Printer is not working', 'The office printer does not print documents.', 'high', 'open', 1, NULL),
 --   ('Cannot access email', 'Outlook displays an authentication error.', 'urgent', 'in_progress', 2, 3),
 --   ('Keyboard replacement', 'Several keys are not responding.', 'low', 'resolved', 1, NULL);
-
-
--- ============================================================
--- 9. OPTIONAL: PROMOTE YOUR FIRST ACCOUNT TO ADMIN
--- ============================================================

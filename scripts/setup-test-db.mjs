@@ -174,7 +174,7 @@ try {
   // The current setup file keeps first-admin promotion and sample-ticket
   // insertion after this marker. Integration setup must create schema only.
   const optionalDataMarker =
-    "-- 9. OPTIONAL: PROMOTE YOUR FIRST ACCOUNT TO ADMIN";
+    "-- 7. FIRST ADMIN PROMOTION (REQUIRED ONCE)";
   const markerIndex = fullSetupSql.indexOf(optionalDataMarker);
 
   if (markerIndex === -1) {
