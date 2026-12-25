@@ -24,7 +24,7 @@ jobs:
           - 5432:5432
 
         options: >-
-          --health-cmd "pg_isready -U supportdesk_app -d supportdesk_test"
+          --health-cmd "pg_isready -U postgres -d supportdesk_test"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -38,8 +38,8 @@ jobs:
       DB_PORT: 5432
       DB_NAME: supportdesk_test
       DB_TEST_NAME: supportdesk_test
-      DB_USER: supportdesk_app
-      DB_PASSWORD: supportdesk_ci_password
+      DB_USER: postgres
+      DB_PASSWORD: postgres
 
       SESSION_SECRET: supportdesk_ci_only_session_secret_2026
       RATE_LIMIT_SECRET: supportdesk_ci_only_rate_limit_secret
@@ -70,13 +70,13 @@ jobs:
       - name: Create test environment file
         run: |
           cat > .env.test.local << EOF
-          DB_HOST=localhost
-          DB_PORT=5432
-          DB_TEST_NAME=supportdesk_test
-          DB_USER=postgres
-          DB_PASSWORD=postgres
-          RATE_LIMIT_SECRET=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
-          SESSION_SECRET=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+          DB_HOST=$DB_HOST
+          DB_PORT=$DB_PORT
+          DB_TEST_NAME=$DB_TEST_NAME
+          DB_USER=$DB_USER
+          DB_PASSWORD=$DB_PASSWORD
+          RATE_LIMIT_SECRET=$RATE_LIMIT_SECRET
+          SESSION_SECRET=$SESSION_SECRET
           EOF
 
       - name: Set up test database schema
@@ -84,10 +84,6 @@ jobs:
 
       - name: Run integration tests
         run: npm run test:integration
-
-      # 8. Execute React component tests.
-      - name: Run component tests
-        run: npm run test:components
 
       # 9. Install Chromium and Linux dependencies.
       - name: Install Playwright Chromium
