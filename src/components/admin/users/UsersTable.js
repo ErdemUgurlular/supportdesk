@@ -2,6 +2,8 @@ import UserStatusBadge from "./UserStatusBadge";
 import UserRoleBadge from "./UserRoleBadge";
 import UserActions from "./UserActions";
 
+import { sanitizeText } from "@/lib/security.server";
+
 import styles from "./UsersTable.module.css";
 
 export default function UsersTable({ users, currentUserId, onUserChanged }) {
@@ -42,8 +44,8 @@ export default function UsersTable({ users, currentUserId, onUserChanged }) {
                   </div>
 
                   <div>
-                    <strong>{user.full_name}</strong>
-                    <span>{user.email}</span>
+                    <strong>{sanitizeText(user.full_name)}</strong>
+                    <span>{sanitizeText(user.email)}</span>
                   </div>
                 </div>
               </td>

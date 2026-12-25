@@ -199,11 +199,13 @@ describe("signIn", () => {
     });
 
     await expect(signIn(null, makeFormData(credentials))).rejects.toThrow(
-      "REDIRECT:/dashboard",
+      "REDIRECT:/dashboard?flash=success&message=Signed%20in%20successfully.",
     );
 
     expect(mocks.createSession).toHaveBeenCalledWith(approvedUser.id);
-    expect(mocks.redirect).toHaveBeenCalledWith("/dashboard");
+    expect(mocks.redirect).toHaveBeenCalledWith(
+      "/dashboard?flash=success&message=Signed%20in%20successfully.",
+    );
   });
 
   describe("signUp rate limiting", () => {

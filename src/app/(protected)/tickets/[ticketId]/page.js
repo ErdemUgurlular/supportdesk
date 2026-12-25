@@ -12,6 +12,10 @@ import {
 
 import TicketDetails from "@/components/ticket-details/TicketDetails";
 import { Suspense } from "react";
+import { SuspenseFallback } from "@/components/layout/SuspenseFallback";
+
+// Force dynamic rendering so ticket details always reflect the latest DB state.
+export const dynamic = "force-dynamic";
 
 async function TicketDetailsPageContent({ params }) {
   const { ticketId } = await params;
@@ -49,7 +53,7 @@ async function TicketDetailsPageContent({ params }) {
 
 export default async function TicketDetailsPage({ params }) {
   return (
-    <Suspense fallback={<p>Loading details...</p>}>
+    <Suspense fallback={<SuspenseFallback variant="details" />}>
       <TicketDetailsPageContent params={params} />
     </Suspense>
   );

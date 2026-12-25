@@ -6,6 +6,7 @@ import { getDashboardData } from "@/lib/dal/dashboard";
 import UserDashboard from "@/components/dashboard/user/UserDashboard";
 import AgentDashboard from "@/components/dashboard/agent/AgentDashboard";
 import AdminDashboard from "@/components/dashboard/admin/AdminDashboard";
+import { SuspenseFallback } from "@/components/layout/SuspenseFallback";
 
 async function DashboardPageContent() {
   // Retrieve request-cached dashboard data.
@@ -50,11 +51,9 @@ async function DashboardPageContent() {
   }
 }
 
-export const instant = false;
-
 export default async function DashboardPage() {
   return (
-    <Suspense fallback={<p>Loading dashboard...</p>}>
+    <Suspense fallback={<SuspenseFallback variant="dashboard" />}>
       <DashboardPageContent />
     </Suspense>
   );

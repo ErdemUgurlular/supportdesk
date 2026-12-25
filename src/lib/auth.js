@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 
@@ -25,14 +26,28 @@ const COOKIE_OPTIONS = {
   path: "/",
 };
 
-export function getSessionSecret() {
+let sessionSecretKey = null;
+
+export async function getSessionSecret() {
   const secret = process.env.SESSION_SECRET;
 
   if (!secret || secret.length < 32) {
     throw new Error("SESSION_SECRET must be at least 32 characters.");
   }
 
-  return new TextEncoder().encode(secret);
+  if (!sessionSecretKey) {
+    const encoder = new TextEncoder();
+    const keyData = encoder.encode(secret);
+    sessionSecretKey = await crypto.subtle.importKey(
+      "raw",
+      keyData,
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign", "verify"],
+    );
+  }
+
+  return sessionSecretKey;
 }
 
 // =========================================
@@ -44,6 +59,7 @@ export function hashRefreshToken(token) {
 }
 
 export async function signAccessToken(userId, sessionId) {
+  const secret = await getSessionSecret();
   return new SignJWT({
     sid: sessionId,
   })
@@ -51,7 +67,7 @@ export async function signAccessToken(userId, sessionId) {
     .setSubject(String(userId))
     .setIssuedAt()
     .setExpirationTime(`${ACCESS_TTL_SECONDS}s`)
-    .sign(getSessionSecret());
+    .sign(secret);
 }
 
 // =========================================
@@ -124,7 +140,8 @@ export async function deleteSession() {
 
     if (accessToken) {
       try {
-        const { payload } = await jwtVerify(accessToken, getSessionSecret(), {
+        const secret = await getSessionSecret();
+        const { payload } = await jwtVerify(accessToken, secret, {
           algorithms: ["HS256"],
         });
 
@@ -153,7 +170,7 @@ export async function deleteSession() {
 // GET SESSION USER
 // =========================================
 
-export const getCurrentUser = async () => {
+const getCurrentUserUncached = async () => {
   const cookieStore = await cookies();
 
   const accessToken = cookieStore.get(ACCESS_COOKIE)?.value;
@@ -165,7 +182,8 @@ export const getCurrentUser = async () => {
 
   if (accessToken) {
     try {
-      const { payload } = await jwtVerify(accessToken, getSessionSecret(), {
+      const secret = await getSessionSecret();
+      const { payload } = await jwtVerify(accessToken, secret, {
         algorithms: ["HS256"],
       });
 
@@ -249,3 +267,7 @@ export const getCurrentUser = async () => {
     account_status: user.account_status,
   };
 };
+
+// Cache getCurrentUser within the same request/render pass to avoid
+// multiple database hits when multiple components call it on one page.
+export const getCurrentUser = cache(getCurrentUserUncached);

@@ -1,7 +1,5 @@
 import "server-only";
 
-import { cacheLife, cacheTag } from "next/cache";
-
 import { getCurrentUser } from "@/lib/auth";
 import { getCachedUserProfile } from "@/lib/users";
 import { getCachedTicketsForIdentity } from "@/lib/dal/cached-tickets";
@@ -15,16 +13,10 @@ function normalizeStatus(status) {
 }
 
 // =========================================
-// CACHED DASHBOARD DATA
+// DASHBOARD DATA
 // =========================================
 
 async function getCachedDashboardData(userId, role) {
-  "use cache";
-
-  cacheLife("minutes");
-
-  cacheTag("tickets", `tickets:${userId}`, "users", `user:${userId}`);
-
   const mode = TICKET_MODE_BY_ROLE[role];
 
   const [profile, result] = await Promise.all([

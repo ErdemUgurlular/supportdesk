@@ -1,7 +1,11 @@
+/* =========================================
+   TICKET SECTION
+========================================= */
+
 .section {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
   padding: 1.5rem;
   margin-top: 1.5rem;
 }
@@ -12,18 +16,19 @@
   justify-content: space-between;
   gap: 1rem;
   margin-bottom: 1.5rem;
+  flex-wrap: wrap;
 }
 
 .sectionHeader h2 {
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: #111827;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
   margin: 0;
 }
 
 .sectionHeader p {
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--text-secondary);
   margin: 0.4rem 0 0;
 }
 
@@ -39,13 +44,14 @@
   justify-content: space-between;
   gap: 1.5rem;
   padding: 1rem;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  transition: border-color 0.2s ease;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .ticketCard:hover {
-  border-color: #9ca3af;
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-sm);
 }
 
 .ticketContent {
@@ -63,12 +69,12 @@
 .ticketHeading h3 {
   font-size: 1rem;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--text-primary);
   margin: 0;
 }
 
 .description {
-  color: #6b7280;
+  color: var(--text-secondary);
   font-size: 0.875rem;
   margin: 0.5rem 0;
 }
@@ -78,54 +84,61 @@
   flex-wrap: wrap;
   gap: 0.75rem 1.25rem;
   margin-top: 0.75rem;
-  color: #6b7280;
-  font-size: 0.8rem;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
 }
 
 .status {
   display: inline-flex;
   align-items: center;
-  padding: 0.3rem 0.65rem;
-  border-radius: 20px;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius-full);
   font-size: 0.75rem;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .statusOpen {
-  background: #fef3c7;
-  color: #92400e;
+  background-color: #dbeafe;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
 }
 
 .statusInProgress {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
 }
 
 .statusPending {
-  background: #fce7f3;
-  color: #9d174d;
+  background-color: #d1fae5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
 }
 
 .statusResolved {
-  background: #dcfce7;
-  color: #166534;
+  background-color: #d1fae5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
 }
 
 .statusDefault {
-  background: #f3f4f6;
-  color: #374151;
+  background-color: #e2e8f0;
+  color: #475569;
+  border: 1px solid #cbd5e1;
 }
 
 .detailsLink {
-  color: #2563eb;
+  color: var(--primary);
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
+  transition: color var(--transition-fast);
 }
 
 .detailsLink:hover {
+  color: var(--primary-hover);
   text-decoration: underline;
 }
 
@@ -133,26 +146,27 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #2563eb;
-  color: #ffffff;
-  padding: 0.65rem 1rem;
-  border-radius: 7px;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  padding: 0.625rem 1rem;
+  border-radius: var(--radius-md);
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
+  transition: background-color var(--transition-fast);
 }
 
 .createLink:hover {
-  background: #1d4ed8;
+  background-color: var(--primary-hover);
 }
 
 .resolvedCount {
-  background: #dcfce7;
-  color: #166534;
-  border-radius: 20px;
+  background-color: var(--success-light);
+  color: var(--success);
+  border-radius: var(--radius-full);
   padding: 0.4rem 0.75rem;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -164,25 +178,25 @@
   text-align: center;
   gap: 0.75rem;
   padding: 2.5rem 1rem;
-  background: #f9fafb;
-  border-radius: 8px;
+  background-color: var(--background);
+  border-radius: var(--radius-md);
 }
 
 .emptyState h3 {
   margin: 0;
   font-size: 1rem;
-  color: #1f2937;
+  color: var(--text-primary);
 }
 
 .emptyState p,
 .message {
   margin: 0;
-  color: #6b7280;
+  color: var(--text-secondary);
   font-size: 0.875rem;
 }
 
 .error {
-  color: #dc2626;
+  color: var(--danger);
   font-size: 0.875rem;
 }
 
@@ -217,12 +231,15 @@
 
 .searchInput,
 .statusSelect {
-  padding: 0.7rem 0.85rem;
-  border: 1px solid #e5e7eb;
-  border-radius: 7px;
-  background: #ffffff;
-  color: #374151;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  color: var(--text-primary);
   font-size: 0.875rem;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .searchInput {
@@ -236,8 +253,9 @@
 
 .searchInput:focus,
 .statusSelect:focus {
-  outline: 2px solid #93c5fd;
-  border-color: #2563eb;
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
 }
 
 @media (max-width: 640px) {
@@ -259,7 +277,7 @@
   gap: 1rem;
   margin-top: 1rem;
   padding-top: 1rem;
-  border-top: 1px solid var(--border-color);
+  border-top: 1px solid var(--border);
 }
 
 .sectionFooter span {
@@ -276,21 +294,22 @@
 
 .statCard {
   padding: 1.5rem;
-  border: 1px solid var(--border-color);
-  border-radius: 0.75rem;
-  background: var(--card-background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
 }
 
 .statLabel {
   margin: 0 0 0.75rem;
   color: var(--text-secondary);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 }
 
 .statValue {
   margin: 0;
-  font-size: 1.8rem;
+  font-size: 1.875rem;
   font-weight: 700;
+  color: var(--text-primary);
 }
 
 @media (max-width: 640px) {
@@ -301,5 +320,14 @@
 
   .statCard {
     padding: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticketCard,
+  .createLink,
+  .searchInput,
+  .statusSelect {
+    transition: none;
   }
 }

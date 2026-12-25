@@ -1,0 +1,154 @@
+/* =========================================
+   SKELETON LOADING STATES
+   ========================================= */
+
+.skeleton {
+  display: inline-block;
+  background: linear-gradient(
+    90deg,
+    var(--surface-hover) 25%,
+    var(--border) 37.5%,
+    var(--surface-hover) 62.5%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+  opacity: 0.7;
+}
+
+@keyframes skeleton-pulse {
+  0% {
+    background-position: 200% 0%;
+  }
+  100% {
+    background-position: -200% 0%;
+  }
+}
+
+/* Variants */
+.text {
+  height: 0.875rem;
+  width: 100%;
+}
+
+.short {
+  height: 0.875rem;
+  width: 60%;
+}
+
+.header {
+  height: 1rem;
+  width: 40%;
+}
+
+.badge {
+  height: 0.875rem;
+  width: 5rem;
+  border-radius: var(--radius-full);
+}
+
+.avatar {
+  height: 38px;
+  width: 38px;
+  border-radius: 50%;
+}
+
+/* Composite components */
+.skeletonText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.skeletonCard {
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.skeletonTicket {
+  padding: 1.25rem;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.skeletonContent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.skeletonTitle {
+  width: 70%;
+}
+
+.skeletonMeta {
+  width: 40%;
+}
+
+.skeletonBadges {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.skeletonUserRow {
+  height: 4rem;
+}
+
+.skeletonUserCell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.skeletonUserInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.skeletonUserName {
+  width: 60%;
+}
+
+.skeletonUserEmail {
+  width: 80%;
+}
+
+.skeletonStatCard {
+  padding: 1.35rem;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.skeletonStatLabel {
+  width: 40%;
+}
+
+.skeletonStatValue {
+  width: 30%;
+  height: clamp(1.65rem, 2.5vw, 2rem);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+    opacity: 0.5;
+  }
+}

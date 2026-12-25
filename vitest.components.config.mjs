@@ -19,7 +19,7 @@ export default defineConfig({
   resolve: { alias: { '@': path.resolve(root, 'src') } },
   test: {
     environment: 'jsdom',
-    include: ['tests/components/**/*.test.jsx'],
+    include: ['tests/components/**/*.test.{js,jsx}'],
     setupFiles: ['tests/components/setup.js'],
     clearMocks: true,
     restoreMocks: true,

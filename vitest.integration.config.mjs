@@ -6,8 +6,13 @@ import { defineConfig } from "vitest/config";
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
-// Explicitly load the integration testing environment.
-loadEnvFile(path.resolve(projectRoot, ".env.test.local"));
+// Load .env.test.local if it exists (local development only).
+// On CI, environment variables are set directly via GitHub Secrets.
+try {
+  loadEnvFile(path.resolve(projectRoot, ".env.test.local"));
+} catch {
+  // .env.test.local doesn't exist - env vars must be set externally (CI).
+}
 
 // Validate the test database before starting Vitest.
 if (process.env.DB_TEST_NAME !== "supportdesk_test") {
@@ -15,7 +20,7 @@ if (process.env.DB_TEST_NAME !== "supportdesk_test") {
 }
 
 if (!process.env.RATE_LIMIT_SECRET) {
-  throw new Error("RATE_LIMIT_SECRET must be configured in .env.test.local.");
+  throw new Error("RATE_LIMIT_SECRET must be configured.");
 }
 
 export default defineConfig({

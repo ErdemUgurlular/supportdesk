@@ -1,6 +1,5 @@
 import "server-only";
 
-import { cacheLife, cacheTag } from "next/cache";
 import { redirect } from "next/navigation";
 
 import pool from "@/lib/db";
@@ -8,16 +7,10 @@ import { getCurrentUser } from "@/lib/auth";
 import { normalizePositiveBigIntId as normalizeTicketId } from "@/lib/validation";
 
 // =========================================
-// CACHED TICKET DETAILS
+// TICKET DETAILS
 // =========================================
 
 async function getCachedTicketDetails(ticketId) {
-  "use cache";
-
-  cacheLife("minutes");
-
-  cacheTag("tickets", `ticket:${ticketId}`);
-
   const result = await pool.query(
     `
       SELECT
@@ -65,20 +58,10 @@ async function getCachedTicketDetails(ticketId) {
 }
 
 // =========================================
-// CACHED TICKET COMMENTS
+// TICKET COMMENTS
 // =========================================
 
 async function getCachedTicketComments(ticketId) {
-  "use cache";
-
-  cacheLife("minutes");
-
-  cacheTag(
-    "ticket-comments",
-    `ticket-comments:${ticketId}`,
-    `ticket:${ticketId}`,
-  );
-
   const result = await pool.query(
     `
       SELECT
@@ -158,7 +141,7 @@ export async function getTicketDetailsForCurrentUser(ticketId) {
     return null;
   }
 
-  // Only retrieve cached data after authorization succeeds.
+  // Only retrieve data after authorization succeeds.
   const [ticket, comments] = await Promise.all([
     getCachedTicketDetails(normalizedId),
     getCachedTicketComments(normalizedId),
@@ -184,18 +167,10 @@ export async function getTicketDetailsForCurrentUser(ticketId) {
 }
 
 // =========================================
-// CACHED APPROVED AGENTS
+// APPROVED AGENTS
 // =========================================
 
 async function getCachedAgents() {
-  "use cache";
-
-  // Agent lists can be reused between admin requests.
-  cacheLife("minutes");
-
-  // Invalidate this list when user roles or account statuses change.
-  cacheTag("users", "agents");
-
   const result = await pool.query(
     `
       SELECT

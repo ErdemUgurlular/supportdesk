@@ -1,7 +1,5 @@
 import "server-only";
 
-import { cacheLife, cacheTag } from "next/cache";
-
 import { getTickets } from "@/lib/tickets";
 
 export async function getCachedTicketsForIdentity(
@@ -15,14 +13,6 @@ export async function getCachedTicketsForIdentity(
   page = 1,
   paginate = true,
 ) {
-  "use cache";
-
-  // Revalidate ticket data periodically.
-  cacheLife("minutes");
-
-  // Global invalidation + user-specific invalidation.
-  cacheTag("tickets", `tickets:${userId}`);
-
   return getTickets({
     userId,
     role,

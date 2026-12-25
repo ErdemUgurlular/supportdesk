@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import pool from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { normalizePositiveBigIntId as normalizeTicketId } from "@/lib/validation";
+import { detectXSS } from "@/lib/security.server";
 
 // =========================================
 // CACHE INVALIDATION
@@ -63,6 +64,12 @@ export async function addTicketCommentAction(ticketId, prevState, formData) {
       message: "Please enter a message.",
       type: "error",
     };
+  }
+
+  // XSS detection - throw error to stop form submission completely
+  const messageXSS = detectXSS(message);
+  if (messageXSS) {
+    throw new Error(messageXSS);
   }
 
   if (message.length > 5000) {
@@ -196,14 +203,14 @@ export async function deleteTicketAction(ticketId) {
   const deletedTicket = result.rows[0];
 
   if (!deletedTicket) {
-    redirect("/tickets");
+    redirect("/tickets?flash=error&message=Ticket%20not%20found.");
   }
 
   // ticket_comments are automatically deleted because
   // ticket_comments.ticket_id uses ON DELETE CASCADE.
   invalidateTicketCaches(normalizedId, deletedTicket);
 
-  redirect("/tickets");
+  redirect("/tickets?flash=success&message=Ticket%20deleted%20successfully.");
 }
 
 // =========================================
@@ -214,7 +221,7 @@ export async function assignTicketAction(ticketId, prevState, formData) {
   const user = await getCurrentUser();
 
   if (!user) {
-    redirect("/login");
+    redirect("/login?flash=error&message=Please%20sign%20in%20first.");
   }
 
   // Only administrators may assign tickets.
@@ -359,7 +366,7 @@ export async function reportTicketAction(ticketId) {
   const user = await getCurrentUser();
 
   if (!user) {
-    redirect("/login");
+    redirect("/login?flash=error&message=Please%20sign%20in%20first.");
   }
 
   const normalizedId = normalizeTicketId(ticketId);
@@ -474,7 +481,7 @@ export async function unreportTicketAction(ticketId) {
   const user = await getCurrentUser();
 
   if (!user) {
-    redirect("/login");
+    redirect("/login?flash=error&message=Please%20sign%20in%20first.");
   }
 
   if (user.role !== "admin") {
@@ -540,7 +547,7 @@ export async function updateTicketStatusAction(ticketId, nextStatus) {
   const user = await getCurrentUser();
 
   if (!user) {
-    redirect("/login");
+    redirect("/login?flash=error&message=Please%20sign%20in%20first.");
   }
 
   // Only agents and administrators can change ticket status.

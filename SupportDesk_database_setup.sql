@@ -90,6 +90,9 @@ CREATE TABLE IF NOT EXISTS public.user_sessions (
     absolute_expires_at TIMESTAMPTZ NOT NULL,
     revoked_at TIMESTAMPTZ DEFAULT NULL,
 
+    -- Tracks when the session was last used for refresh token rotation.
+    last_used_at TIMESTAMPTZ,
+
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -100,6 +103,17 @@ CREATE INDEX IF NOT EXISTS idx_user_sessions_user_id
 -- Helps find expired sessions for cleanup/validation.
 CREATE INDEX IF NOT EXISTS idx_user_sessions_expires_at
     ON public.user_sessions(expires_at);
+
+-- Migration: Add last_used_at column if it doesn't exist (for existing databases).
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'user_sessions' AND column_name = 'last_used_at'
+    ) THEN
+        ALTER TABLE public.user_sessions ADD COLUMN last_used_at TIMESTAMPTZ;
+    END IF;
+END $$;
 
 
 -- ============================================================
@@ -139,6 +153,18 @@ CREATE TABLE IF NOT EXISTS public.tickets (
         CHECK (LENGTH(TRIM(description)) > 0)
 );
 
+-- Indexes for common queries.
+CREATE INDEX IF NOT EXISTS idx_tickets_user_id ON public.tickets(user_id);
+CREATE INDEX IF NOT EXISTS idx_tickets_assigned_to ON public.tickets(assigned_to);
+CREATE INDEX IF NOT EXISTS idx_tickets_status ON public.tickets(status);
+CREATE INDEX IF NOT EXISTS idx_tickets_priority ON public.tickets(priority);
+CREATE INDEX IF NOT EXISTS idx_tickets_created_at ON public.tickets(created_at);
+
+-- Partial index for finding open/in-progress tickets assigned to an agent.
+CREATE INDEX IF NOT EXISTS idx_tickets_agent_active
+    ON public.tickets(assigned_to, created_at)
+    WHERE status IN ('open', 'in_progress');
+
 
 -- ============================================================
 -- 4. TICKET COMMENTS TABLE
@@ -160,146 +186,84 @@ CREATE TABLE IF NOT EXISTS public.ticket_comments (
 
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    CONSTRAINT comments_message_not_empty
+    CONSTRAINT ticket_comments_message_not_empty
         CHECK (LENGTH(TRIM(message)) > 0)
 );
 
-
--- ============================================================
--- 5. INDEXES
--- Indexes help common ticket lists and ticket-comment lookups.
--- ============================================================
-
-CREATE INDEX IF NOT EXISTS tickets_user_id_idx
-    ON public.tickets(user_id);
-
-CREATE INDEX IF NOT EXISTS tickets_assigned_to_idx
-    ON public.tickets(assigned_to);
-
-CREATE INDEX IF NOT EXISTS tickets_status_idx
-    ON public.tickets(status);
-
-CREATE INDEX IF NOT EXISTS tickets_created_at_idx
-    ON public.tickets(created_at DESC);
-
--- Supports loading a ticket's comments in chronological order.
-CREATE INDEX IF NOT EXISTS comments_ticket_created_idx
+CREATE INDEX IF NOT EXISTS idx_ticket_comments_ticket_id
     ON public.ticket_comments(ticket_id, created_at);
 
--- =========================================
--- 6.ADD TICKET REPORT STATUS
--- =========================================
+CREATE INDEX IF NOT EXISTS idx_ticket_comments_user_id
+    ON public.ticket_comments(user_id);
 
-ALTER TABLE public.tickets
-ADD COLUMN IF NOT EXISTS report_status BOOLEAN
-NOT NULL DEFAULT FALSE;
-
--- Index for retrieving reported tickets efficiently.
-CREATE INDEX IF NOT EXISTS tickets_report_status_idx
-ON public.tickets(report_status, updated_at DESC);
-
--- =========================================
--- AUTHENTICATION RATE LIMITING
--- =========================================
-
-CREATE TABLE IF NOT EXISTS public.auth_rate_limits (
-    key_hash VARCHAR(64) PRIMARY KEY,
-
-    attempts INTEGER NOT NULL DEFAULT 1
-        CHECK (attempts > 0),
-
-    expires_at TIMESTAMPTZ NOT NULL
-);
-
--- Supports efficient removal of expired counters.
-CREATE INDEX IF NOT EXISTS auth_rate_limits_expires_at_idx
-ON public.auth_rate_limits (expires_at);
 
 -- ============================================================
--- 7. AUTOMATIC updated_at TRIGGER
--- Updates updated_at whenever a user or ticket row is modified.
+-- 5. TRIGGERS FOR AUTOMATIC UPDATED_AT
 -- ============================================================
 
+-- Trigger function to automatically update the updated_at column.
 CREATE OR REPLACE FUNCTION public.set_updated_at()
-RETURNS TRIGGER
-LANGUAGE plpgsql
-AS $$
+RETURNS TRIGGER AS $$
 BEGIN
     NEW.updated_at = CURRENT_TIMESTAMP;
     RETURN NEW;
 END;
-$$;
+$$ LANGUAGE plpgsql;
 
--- Recreate the users trigger safely so rerunning the script
--- does not create duplicate triggers.
-DROP TRIGGER IF EXISTS users_updated_at_trigger ON public.users;
+-- Attach trigger to users table.
+DROP TRIGGER IF EXISTS trigger_users_updated_at ON public.users;
+CREATE TRIGGER trigger_users_updated_at
+    BEFORE UPDATE ON public.users
+    FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
-CREATE TRIGGER users_updated_at_trigger
-BEFORE UPDATE ON public.users
-FOR EACH ROW
-EXECUTE FUNCTION public.set_updated_at();
-
--- Same automatic timestamp behavior for tickets.
-DROP TRIGGER IF EXISTS tickets_updated_at_trigger ON public.tickets;
-
-CREATE TRIGGER tickets_updated_at_trigger
-BEFORE UPDATE ON public.tickets
-FOR EACH ROW
-EXECUTE FUNCTION public.set_updated_at();
+-- Attach trigger to tickets table.
+DROP TRIGGER IF EXISTS trigger_tickets_updated_at ON public.tickets;
+CREATE TRIGGER trigger_tickets_updated_at
+    BEFORE UPDATE ON public.tickets
+    FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 
 -- ============================================================
--- 8. PREVENT UNAPPROVED USERS FROM CREATING TICKETS
--- The database enforces this rule even if an application check
--- is accidentally missed.
+-- 6. PREVENT UNAPPROVED USERS FROM CREATING TICKETS
 -- ============================================================
 
-CREATE OR REPLACE FUNCTION public.check_ticket_owner_approval()
-RETURNS TRIGGER
-LANGUAGE plpgsql
-AS $$
-DECLARE
-    user_status VARCHAR(20);
+-- Trigger function: only approved users may create tickets.
+CREATE OR REPLACE FUNCTION public.prevent_unapproved_ticket_creation()
+RETURNS TRIGGER AS $$
 BEGIN
-    -- Read the approval status of the account creating the ticket.
-    SELECT account_status
-    INTO user_status
-    FROM public.users
-    WHERE id = NEW.user_id;
+    IF NEW.user_id IS NOT NULL THEN
+        PERFORM 1
+        FROM public.users
+        WHERE id = NEW.user_id
+          AND account_status = 'approved';
 
-    -- Reject the insert unless the owner is approved.
-    IF user_status IS DISTINCT FROM 'approved' THEN
-        RAISE EXCEPTION
-            'Only approved users can create tickets.'
-            USING ERRCODE = '42501';
+        IF NOT FOUND THEN
+            RAISE EXCEPTION
+                'Only approved users can create tickets.'
+                USING ERRCODE = '42501';
+        END IF;
     END IF;
 
     RETURN NEW;
 END;
-$$;
+$$ LANGUAGE plpgsql;
 
--- Recreate the trigger safely.
-DROP TRIGGER IF EXISTS tickets_require_approved_user
-    ON public.tickets;
-
-CREATE TRIGGER tickets_require_approved_user
-BEFORE INSERT ON public.tickets
-FOR EACH ROW
-EXECUTE FUNCTION public.check_ticket_owner_approval();
+DROP TRIGGER IF EXISTS trigger_prevent_unapproved_ticket ON public.tickets;
+CREATE TRIGGER trigger_prevent_unapproved_ticket
+    BEFORE INSERT ON public.tickets
+    FOR EACH ROW EXECUTE FUNCTION public.prevent_unapproved_ticket_creation();
 
 
 -- ============================================================
--- 9. OPTIONAL: PROMOTE YOUR FIRST ACCOUNT TO ADMIN
--- Run this only after registering your own account.
+-- 7. FIRST ADMIN PROMOTION (REQUIRED ONCE)
+-- ============================================================
+
+-- Replace the email below with your own registered address.
+-- This promotes the first account to administrator so you can
+-- then manage other accounts through the admin dashboard.
 --
--- Replace the example email with the email used at registration.
--- The WHERE clause only promotes a currently pending account.
--- The RETURNING clause shows whether an account was updated.
--- ============================================================
-
 -- UPDATE public.users
--- SET
---     role = 'admin',
+-- SET role = 'admin',
 --     account_status = 'approved',
 --     reviewed_at = CURRENT_TIMESTAMP,
 --     rejection_reason = NULL
@@ -309,229 +273,20 @@ EXECUTE FUNCTION public.check_ticket_owner_approval();
 
 
 -- ============================================================
--- 9. OPTIONAL: INSERT SAMPLE TICKETS
--- Run this section only after the schema is created and at least
--- one approved user (or admin) exists.
+-- 8. OPTIONAL SAMPLE TICKET DATA
+-- ============================================================
+
+-- Insert sample tickets only after at least one approved account exists.
+-- Replace the user_id values with actual IDs from your database.
 --
--- Ticket ownership is distributed across approved regular users.
--- If no approved regular user exists, approved admins are used.
--- The first approved agent is assigned to most sample tickets.
--- Existing tickets with the same title are not inserted again.
--- ============================================================
-
-BEGIN;
-
--- Stop with a clear error if there is no eligible ticket owner.
-DO $$
-BEGIN
-    IF NOT EXISTS (
-        SELECT 1
-        FROM public.users
-        WHERE account_status = 'approved'
-          AND role IN ('user', 'admin')
-    ) THEN
-        RAISE EXCEPTION
-            'No approved user or admin exists. Approve an account first.';
-    END IF;
-END;
-$$;
-
-WITH
--- Prefer approved regular users as ticket owners.
-regular_owners AS (
-    SELECT id
-    FROM public.users
-    WHERE role = 'user'
-      AND account_status = 'approved'
-),
-
--- Use approved admins only when no approved regular user exists.
-admin_owners AS (
-    SELECT id
-    FROM public.users
-    WHERE role = 'admin'
-      AND account_status = 'approved'
-      AND NOT EXISTS (SELECT 1 FROM regular_owners)
-),
-
--- Combine the eligible owners into one list.
-owner_pool AS (
-    SELECT id FROM regular_owners
-    UNION ALL
-    SELECT id FROM admin_owners
-),
-
--- Convert owner IDs into an array so sample tickets can be
--- distributed across the available owners.
-owners AS (
-    SELECT ARRAY_AGG(id ORDER BY id) AS ids
-    FROM owner_pool
-),
-
--- Select one approved agent, if one exists.
-agent AS (
-    SELECT id
-    FROM public.users
-    WHERE role = 'agent'
-      AND account_status = 'approved'
-    ORDER BY id
-    LIMIT 1
-),
-
--- Define all sample tickets in one place.
-sample_tickets (
-    ticket_number,
-    title,
-    description,
-    status,
-    priority
-) AS (
-    VALUES
-        (
-            1,
-            'Cannot connect to office VPN',
-            'The VPN connection fails after entering credentials. The employee cannot access internal resources.',
-            'open',
-            'urgent'
-        ),
-        (
-            2,
-            'Outlook inbox is not syncing',
-            'New emails are not appearing in Outlook even though they are visible through webmail.',
-            'in_progress',
-            'high'
-        ),
-        (
-            3,
-            'Request access to shared folder',
-            'Please provide access to the shared finance department folder.',
-            'open',
-            'medium'
-        ),
-        (
-            4,
-            'Laptop overheating',
-            'The laptop becomes unusually hot during normal office work and the fan runs constantly.',
-            'in_progress',
-            'high'
-        ),
-        (
-            5,
-            'Password reset request',
-            'The employee cannot access their account and requires a password reset.',
-            'resolved',
-            'low'
-        ),
-        (
-            6,
-            'Printer not detected',
-            'Windows 11 cannot detect the network printer connected to the office network.',
-            'open',
-            'medium'
-        ),
-        (
-            7,
-            'VPN disconnects after sleep',
-            'The VPN disconnects whenever the laptop wakes from sleep mode.',
-            'closed',
-            'medium'
-        ),
-        (
-            8,
-            'New employee account setup',
-            'A new employee requires an account and access to the necessary internal applications.',
-            'resolved',
-            'high'
-        ),
-        (
-            9,
-            'Microsoft Teams microphone not working',
-            'The microphone works in other applications but is not detected in Microsoft Teams.',
-            'open',
-            'low'
-        ),
-        (
-            10,
-            'Finance shared drive access denied',
-            'The user receives an access denied message when opening the finance shared drive.',
-            'in_progress',
-            'urgent'
-        ),
-        (
-            11,
-            'Software installation request',
-            'Please install Visual Studio Code on the employee workstation.',
-            'resolved',
-            'low'
-        ),
-        (
-            12,
-            'External monitor flickering',
-            'The external monitor flickers intermittently when connected through the docking station.',
-            'closed',
-            'high'
-        )
-),
-
--- Assign owners in rotation. Assign the available agent to tickets
--- except every third ticket, which is deliberately left unassigned.
-prepared AS (
-    SELECT
-        s.title,
-        s.description,
-        s.status,
-        s.priority,
-
-        o.ids[
-            ((s.ticket_number - 1) % CARDINALITY(o.ids)) + 1
-        ] AS user_id,
-
-        CASE
-            WHEN a.id IS NOT NULL
-             AND s.ticket_number % 3 <> 0
-            THEN a.id
-            ELSE NULL
-        END AS assigned_to
-
-    FROM sample_tickets AS s
-    CROSS JOIN owners AS o
-    LEFT JOIN agent AS a ON TRUE
-    WHERE CARDINALITY(o.ids) > 0
-)
-
--- Insert only tickets whose titles do not already exist.
-INSERT INTO public.tickets (
-    title,
-    description,
-    status,
-    priority,
-    user_id,
-    assigned_to
-)
-SELECT
-    p.title,
-    p.description,
-    p.status,
-    p.priority,
-    p.user_id,
-    p.assigned_to
-FROM prepared AS p
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM public.tickets AS existing
-    WHERE existing.title = p.title
-)
-RETURNING
-    id,
-    title,
-    status,
-    priority,
-    user_id,
-    assigned_to;
-
-COMMIT;
+-- INSERT INTO public.tickets (
+--   title, description, priority, status, user_id, assigned_to
+-- ) VALUES
+--   ('Printer is not working', 'The office printer does not print documents.', 'high', 'open', 1, NULL),
+--   ('Cannot access email', 'Outlook displays an authentication error.', 'urgent', 'in_progress', 2, 3),
+--   ('Keyboard replacement', 'Several keys are not responding.', 'low', 'resolved', 1, NULL);
 
 
 -- ============================================================
--- END OF SUPPORTDESK DATABASE SCRIPT
+-- 9. OPTIONAL: PROMOTE YOUR FIRST ACCOUNT TO ADMIN
 -- ============================================================

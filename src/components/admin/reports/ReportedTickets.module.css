@@ -1,7 +1,13 @@
+/* =========================================
+   REPORTED TICKETS
+========================================= */
+
 .page {
   min-height: 100%;
-  padding: 2.5rem 1.5rem 3rem;
-  background: #f8fafc;
+  padding: 2rem 2.5rem 3rem;
+  background-color: var(--background);
+  max-width: 1400px;
+  margin: 0 auto;
 }
 
 .container {
@@ -16,26 +22,28 @@
   justify-content: space-between;
   gap: 1.5rem;
   margin-bottom: 2rem;
+  flex-wrap: wrap;
 }
 
 .eyebrow {
-  color: #2563eb;
-  font-size: 0.75rem;
+  color: var(--primary);
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .header h1 {
   margin: 0.5rem 0;
-  color: #111827;
-  font-size: 1.8rem;
+  color: var(--text-primary);
+  font-size: 1.875rem;
   font-weight: 700;
 }
 
 .header p {
   margin: 0;
-  color: #6b7280;
-  font-size: 0.9rem;
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
   line-height: 1.6;
 }
 
@@ -45,19 +53,20 @@
   gap: 0.4rem;
   min-width: 125px;
   padding: 1rem 1.25rem;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
 }
 
 .countCard span {
-  color: #6b7280;
-  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
 }
 
 .countCard strong {
-  color: #111827;
-  font-size: 1.7rem;
+  color: var(--text-primary);
+  font-size: 1.75rem;
+  font-weight: 700;
 }
 
 .ticketList {
@@ -68,15 +77,16 @@
 
 .ticketCard {
   padding: 1.5rem;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-  transition: border-color 0.2s;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .ticketCard:hover {
-  border-color: #cbd5e1;
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-md);
 }
 
 .ticketHeader {
@@ -84,37 +94,39 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 1rem;
+  flex-wrap: wrap;
 }
 
 .ticketId {
-  color: #2563eb;
+  color: var(--primary);
   font-size: 0.75rem;
   font-weight: 700;
 }
 
 .ticketHeader h2 {
   margin: 0.5rem 0 0;
-  color: #111827;
-  font-size: 1.05rem;
+  color: var(--text-primary);
+  font-size: 1.0625rem;
   font-weight: 650;
   overflow-wrap: anywhere;
 }
 
 .reportBadge {
   flex-shrink: 0;
-  padding: 0.35rem 0.7rem;
-  border-radius: 999px;
-  color: #b91c1c;
-  background: #fee2e2;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius-full);
+  color: #991b1b;
+  background-color: #fee2e2;
   font-size: 0.75rem;
   font-weight: 600;
+  border: 1px solid #fecaca;
 }
 
 .description {
   display: -webkit-box;
   margin: 1rem 0 1.25rem;
   overflow: hidden;
-  color: #64748b;
+  color: var(--text-secondary);
   font-size: 0.875rem;
   line-height: 1.65;
   overflow-wrap: anywhere;
@@ -127,8 +139,8 @@
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 1rem;
   padding: 1.1rem 0;
-  border-top: 1px solid #f1f5f9;
-  border-bottom: 1px solid #f1f5f9;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
 
 .metadata div {
@@ -139,13 +151,13 @@
 }
 
 .metadata span {
-  color: #9ca3af;
+  color: var(--text-muted);
   font-size: 0.75rem;
 }
 
 .metadata strong {
-  color: #374151;
-  font-size: 0.82rem;
+  color: var(--text-primary);
+  font-size: 0.8125rem;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -157,9 +169,9 @@
   justify-content: center;
   min-height: 320px;
   padding: 2rem;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--surface);
   text-align: center;
 }
 
@@ -171,29 +183,34 @@
   height: 48px;
   margin-bottom: 1rem;
   border-radius: 50%;
-  color: #64748b;
-  background: #f1f5f9;
+  color: var(--text-muted);
+  background-color: var(--surface-hover);
   font-size: 1.5rem;
   font-weight: 700;
 }
 
 .emptyState h2 {
   margin: 0 0 0.5rem;
-  color: #111827;
-  font-size: 1.1rem;
+  color: var(--text-primary);
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 
 .emptyState p {
   margin: 0 0 1.25rem;
-  color: #9ca3af;
+  color: var(--text-muted);
   font-size: 0.875rem;
 }
 
 .emptyState a {
-  color: #2563eb;
+  color: var(--primary);
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
+}
+
+.emptyState a:hover {
+  text-decoration: underline;
 }
 
 @media (max-width: 900px) {
@@ -217,7 +234,7 @@
   }
 
   .ticketCard {
-    padding: 1.1rem;
+    padding: 1.125rem;
   }
 }
 
@@ -226,6 +243,12 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 18px;
+  gap: 0.75rem;
+  margin-top: 1.125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticketCard {
+    transition: none;
+  }
 }

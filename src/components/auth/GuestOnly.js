@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { SuspenseFallback } from "@/components/layout/SuspenseFallback";
 import { getCurrentUser } from "@/lib/auth";
 import { canAccessProtectedRoutes } from "@/lib/authorization";
 
@@ -25,7 +26,7 @@ async function GuestOnlyContent({ children }) {
 
 export default function GuestOnly({ children }) {
   return (
-    <Suspense fallback={<p>Checking your session...</p>}>
+    <Suspense fallback={<SuspenseFallback variant="guest" />}>
       <GuestOnlyContent>{children}</GuestOnlyContent>
     </Suspense>
   );

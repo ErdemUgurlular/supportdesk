@@ -122,12 +122,20 @@ describe("getCurrentUser", () => {
 
   it("falls back to the refresh token when the access JWT has expired", async () => {
     const refreshToken = "refresh-after-access-expiry";
+    // Import secret as CryptoKey for jose v6
+    const secretKey = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(TEST_SESSION_SECRET),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign", "verify"],
+    );
     const expiredAccessToken = await new SignJWT({ sid: "expired-session" })
       .setProtectedHeader({ alg: "HS256" })
       .setSubject("42")
       .setIssuedAt()
       .setExpirationTime(Math.floor(Date.now() / 1000) - 60)
-      .sign(new TextEncoder().encode(TEST_SESSION_SECRET));
+      .sign(secretKey);
 
     cookieStore = createCookieStore({
       [ACCESS_COOKIE]: expiredAccessToken,

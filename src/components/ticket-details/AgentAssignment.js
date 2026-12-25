@@ -4,6 +4,8 @@ import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
 
+import { useNotifications } from "@/lib/notifications";
+
 import styles from "./AgentAssignment.module.css";
 
 const initialState = {
@@ -25,13 +27,23 @@ export default function AgentAssignment({ agents, currentAssignedId, action }) {
   const [state, formAction] = useActionState(action, initialState);
 
   const router = useRouter();
+  const { showNotification } = useNotifications();
 
   // Refresh server-rendered ticket details after a successful assignment.
   useEffect(() => {
     if (state.type === "success") {
+      showNotification({
+        type: "success",
+        message: state.message ?? "Ticket assigned successfully.",
+      });
       router.refresh();
+    } else if (state.type === "error") {
+      showNotification({
+        type: "error",
+        message: state.message ?? "Unable to update ticket assignment.",
+      });
     }
-  }, [state, router]);
+  }, [state, router, showNotification]);
 
   return (
     <section className={styles.assignmentCard}>

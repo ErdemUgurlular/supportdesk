@@ -1,0 +1,52 @@
+/* =========================================
+   SUSPENSE FALLBACK STATES
+   ========================================= */
+
+.fallback {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 2rem 1.5rem;
+  min-height: 200px;
+}
+
+.fallbackNav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 0;
+}
+
+.skeletonShort {
+  width: 30%;
+}
+
+.skeletonStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.skeletonStatItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.skeletonChat {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .fallback,
+  .fallbackNav,
+  .skeletonStats,
+  .skeletonChat {
+    animation: none;
+  }
+}

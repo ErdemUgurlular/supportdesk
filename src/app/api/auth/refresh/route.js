@@ -137,20 +137,52 @@ export async function POST() {
 
       const newRefreshHash = hashRefreshToken(newRefreshToken);
 
-      await client.query(
+      // Check whether the last_used_at column exists (older databases may
+      // not have it). Include it only when available so refresh rotation
+      // does not fail on schemas created before the column was added.
+      const columnCheck = await client.query(
         `
-          UPDATE public.user_sessions
-          SET
-            refresh_token_hash = $1,
-            last_used_at = CURRENT_TIMESTAMP,
-            expires_at = LEAST(
-              CURRENT_TIMESTAMP + INTERVAL '7 days',
-              absolute_expires_at
-            )
-          WHERE id = $2
+          SELECT 1 AS exists
+          FROM information_schema.columns
+          WHERE table_schema = 'public'
+            AND table_name = 'user_sessions'
+            AND column_name = 'last_used_at'
+          LIMIT 1
         `,
-        [newRefreshHash, session.id],
       );
+
+      const hasLastUsedAt = columnCheck.rows.length > 0;
+
+      if (hasLastUsedAt) {
+        await client.query(
+          `
+            UPDATE public.user_sessions
+            SET
+              refresh_token_hash = $1,
+              last_used_at = CURRENT_TIMESTAMP,
+              expires_at = LEAST(
+                CURRENT_TIMESTAMP + INTERVAL '7 days',
+                absolute_expires_at
+              )
+            WHERE id = $2
+          `,
+          [newRefreshHash, session.id],
+        );
+      } else {
+        await client.query(
+          `
+            UPDATE public.user_sessions
+            SET
+              refresh_token_hash = $1,
+              expires_at = LEAST(
+                CURRENT_TIMESTAMP + INTERVAL '7 days',
+                absolute_expires_at
+              )
+            WHERE id = $2
+          `,
+          [newRefreshHash, session.id],
+        );
+      }
 
       await client.query("COMMIT");
 

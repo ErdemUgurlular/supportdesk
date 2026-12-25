@@ -1,27 +1,37 @@
+/* =========================================
+   USERS PAGE CONTENT
+   ========================================= */
+
 .container {
   display: flex;
   flex-direction: column;
   gap: 2rem;
   width: 100%;
-  padding: 1.5rem 0;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem 2.5rem 3rem;
 }
 
 .header h1 {
-  font-size: 1.8rem;
+  font-size: 1.875rem;
   font-weight: 700;
   margin-bottom: 0.4rem;
+  color: var(--text-primary);
+  text-align: center;
 }
 
 .header p,
 .sectionHeader p {
-  color: var(--text-secondary, #777);
-  font-size: 0.9rem;
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  text-align: center;
 }
 
 .statsGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1rem;
+  justify-content: center;
 }
 
 .statCard {
@@ -29,9 +39,10 @@
   align-items: center;
   gap: 1rem;
   padding: 1.25rem;
-  border: 1px solid var(--border-color, #e5e7eb);
-  border-radius: 12px;
-  background: var(--card-background, #fff);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-xs);
 }
 
 .statIcon {
@@ -39,41 +50,49 @@
   place-items: center;
   width: 42px;
   height: 42px;
-  border-radius: 10px;
-  background: var(--icon-background, #f3f4f6);
-  font-size: 1.3rem;
+  border-radius: var(--radius-md);
+  background-color: #d7eef2;
+  color: #0c5a6e;
+  font-size: 1.25rem;
 }
 
 .statCard p {
-  color: var(--text-secondary, #777);
-  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
 }
 
 .statCard h3 {
   font-size: 1.5rem;
+  font-weight: 700;
   margin-top: 0.25rem;
+  color: var(--text-primary);
 }
 
 .usersSection {
-  border: 1px solid var(--border-color, #e5e7eb);
-  border-radius: 12px;
-  background: var(--card-background, #fff);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--surface);
   overflow: hidden;
 }
 
 .sectionHeader {
   padding: 1.5rem;
+  text-align: center;
 }
 
 .sectionHeader h2 {
-  font-size: 1.15rem;
+  font-size: 1.125rem;
+  font-weight: 650;
   margin-bottom: 0.35rem;
+  color: var(--text-primary);
+  text-align: center;
 }
 
 .filters {
   display: flex;
   gap: 0.75rem;
   padding: 0 1.5rem 1.5rem;
+  justify-content: center;
 }
 
 .searchWrapper {
@@ -81,48 +100,65 @@
   align-items: center;
   flex: 1;
   min-width: 180px;
-  border: 1px solid var(--border-color, #ddd);
-  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
   padding: 0 0.75rem;
+  background-color: var(--surface);
 }
 
 .searchIcon {
-  font-size: 1.4rem;
-  color: var(--text-secondary, #777);
+  font-size: 1.25rem;
+  color: var(--text-muted);
 }
 
 .searchWrapper input {
   width: 100%;
   min-width: 0;
-  padding: 0.7rem;
+  padding: 0.625rem;
   border: none;
   outline: none;
   background: transparent;
-  color: inherit;
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.searchWrapper input::placeholder {
+  color: var(--text-muted);
 }
 
 .filters select {
-  padding: 0.7rem 1rem;
-  border: 1px solid var(--border-color, #ddd);
-  border-radius: 8px;
-  background: var(--card-background, #fff);
-  color: inherit;
+  padding: 0.625rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.filters select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
 }
 
 .loading {
   opacity: 0.5;
   pointer-events: none;
-  transition: opacity 0.2s;
+  transition: opacity var(--transition-fast);
 }
 
 .pagination {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   padding: 1.25rem 1.5rem;
-  border-top: 1px solid var(--border-color, #eee);
-  color: var(--text-secondary, #777);
-  font-size: 0.85rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
 }
 
 .pagination div {
@@ -131,12 +167,31 @@
 }
 
 .pagination button {
-  padding: 0.55rem 0.9rem;
-  border: 1px solid var(--border-color, #ddd);
-  border-radius: 7px;
-  background: transparent;
-  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  color: var(--text-primary);
   cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.pagination button:hover:not(:disabled) {
+  background-color: var(--surface-hover);
+  border-color: var(--border-hover);
+  color: var(--primary);
+}
+
+.pagination button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .pagination button:disabled {
@@ -169,8 +224,24 @@
   }
 }
 
+.skeletonTable {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 2rem 1.5rem;
+}
+
 .fetchError {
   padding: 0 1.5rem 1rem;
-  color: #b91c1c;
-  font-size: 0.85rem;
+  color: var(--danger);
+  font-size: 0.8125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading,
+  .pagination button,
+  .filters select,
+  .searchWrapper input {
+    transition: none;
+  }
 }

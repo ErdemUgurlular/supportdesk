@@ -7,6 +7,8 @@ import DeleteTicketButton from "./DeleteTicketButton";
 import AgentAssignment from "./AgentAssignment";
 import ReportTicketButton from "./ReportTicketButton";
 import TicketStatusSelector from "./TicketStatusSelector";
+import { Skeleton, SkeletonCard, SkeletonTicket } from "@/components/layout/Skeleton";
+import { sanitizeText } from "@/lib/security.server";
 
 import styles from "./TicketDetails.module.css";
 
@@ -34,7 +36,51 @@ export default function TicketDetails({
   assignTicketAction,
   reportTicketAction,
   updateTicketStatusAction,
+  loading = false,
 }) {
+  if (loading || !ticket) {
+    return (
+      <main className={styles.page}>
+        <div className={styles.container}>
+          <Link href="/tickets" className={styles.backLink}>
+            ← Back to Tickets
+          </Link>
+
+          <header className={styles.pageHeader}>
+            <div>
+              <span className={styles.ticketNumber}>Ticket #—</span>
+              <h1>Loading ticket...</h1>
+              <p>Please wait while we load the ticket details.</p>
+            </div>
+          </header>
+
+          <SkeletonCard />
+
+          {currentUser?.role === "admin" && (
+            <div className={styles.assignmentSkeleton}>
+              <Skeleton variant="header" />
+              <Skeleton variant="text" className={styles.skeletonShort} />
+            </div>
+          )}
+
+          <section className={styles.chatSection}>
+            <div className={styles.chatHeader}>
+              <div>
+                <h2>Conversation</h2>
+                <p>Messages between the ticket owner and support team.</p>
+              </div>
+            </div>
+            <div className={styles.skeletonChat}>
+              {[...Array(3)].map((_, i) => (
+                <SkeletonTicket key={i} />
+              ))}
+            </div>
+          </section>
+        </div>
+      </main>
+    );
+  }
+
   const statusClass = styles[`status_${ticket.status}`] ?? styles.status_open;
 
   const priorityClass =
@@ -51,7 +97,7 @@ export default function TicketDetails({
           <div>
             <span className={styles.ticketNumber}>Ticket #{ticket.id}</span>
 
-            <h1>{ticket.title}</h1>
+            <h1>{sanitizeText(ticket.title)}</h1>
 
             <p>
               Review your support request and communicate with the support team
@@ -89,18 +135,20 @@ export default function TicketDetails({
           <div className={styles.descriptionSection}>
             <h3>Description</h3>
 
-            <p className={styles.description}>{ticket.description}</p>
+            <p className={styles.description}>{sanitizeText(ticket.description)}</p>
           </div>
 
           <div className={styles.metadata}>
             <div>
               <span>Created By</span>
-              <strong>{ticket.creator_name}</strong>
+              <strong>{sanitizeText(ticket.creator_name)}</strong>
             </div>
 
             <div>
               <span>Assigned Agent</span>
-              <strong>{ticket.assignee_name ?? "Not assigned"}</strong>
+              <strong>
+                {sanitizeText(ticket.assignee_name ?? "Not assigned")}
+              </strong>
             </div>
 
             <div>

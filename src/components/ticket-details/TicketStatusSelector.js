@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
+import { useNotifications } from "@/lib/notifications";
+
 import styles from "./TicketStatusSelector.module.css";
 
 const STATUS_OPTIONS = [
@@ -23,6 +25,7 @@ export default function TicketStatusSelector({ currentStatus, action }) {
   const [isPending, startTransition] = useTransition();
 
   const router = useRouter();
+  const { showNotification } = useNotifications();
 
   // Synchronize when refreshed server data changes.
   if (previousServerStatus !== currentStatus) {
@@ -48,12 +51,25 @@ export default function TicketStatusSelector({ currentStatus, action }) {
         setMessage(result);
 
         if (result.type === "success") {
+          showNotification({
+            type: "success",
+            message: result.message ?? "Ticket status updated.",
+          });
           router.refresh();
         } else {
+          showNotification({
+            type: "error",
+            message: result.message ?? "Unable to update ticket status.",
+          });
           setSelectedStatus(previousStatus);
         }
       } catch (error) {
         console.error("Ticket status update error:", error);
+
+        showNotification({
+          type: "error",
+          message: "Unable to update ticket status.",
+        });
 
         setSelectedStatus(previousStatus);
 

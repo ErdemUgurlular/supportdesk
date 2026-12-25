@@ -1,137 +1,91 @@
-name: SupportDesk CI
+name: CI
 
-# Run CI for pushes and pull requests.
 on:
   push:
+    branches: [main]
   pull_request:
-  workflow_dispatch:
-
-# Only allow read access to repository contents.
-permissions:
-  contents: read
-
-# Cancel outdated runs when new commits arrive.
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+    branches: [main]
 
 jobs:
-  test-and-build:
-    name: Test and Build
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
 
-    # Temporary PostgreSQL database for this workflow.
     services:
       postgres:
-        image: postgres:17
-
+        image: postgres:15
         env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
           POSTGRES_DB: supportdesk_test
-          POSTGRES_USER: supportdesk_app
-          POSTGRES_PASSWORD: supportdesk_ci_password
-
-        ports:
-          - 5432:5432
-
         options: >-
-          --health-cmd "pg_isready -U supportdesk_app -d supportdesk_test"
+          --health-cmd "pg_isready -U postgres -d supportdesk_test"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+        ports:
+          - 5432:5432
 
-    # Environment variables shared by workflow steps.
     env:
-      CI: true
-      NEXT_TELEMETRY_DISABLED: 1
-
-      DB_HOST: 127.0.0.1
+      DB_HOST: localhost
       DB_PORT: 5432
-      DB_NAME: supportdesk_test
+      DB_USER: postgres
+      DB_PASSWORD: postgres
       DB_TEST_NAME: supportdesk_test
-      DB_USER: supportdesk_app
-      DB_PASSWORD: supportdesk_ci_password
-
-      SESSION_SECRET: supportdesk_ci_only_session_secret_2026
-      RATE_LIMIT_SECRET: supportdesk_ci_only_rate_limit_secret
+      DB_NAME: supportdesk_test
+      SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+      RATE_LIMIT_SECRET: ${{ secrets.RATE_LIMIT_SECRET }}
+      NODE_ENV: test
 
     steps:
-      # 1. Download repository files.
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2. Install Node.js and configure npm caching.
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "24.14.0"
-          cache: npm
+          node-version: 22
+          cache: 'npm'
 
-      # 3. Install dependencies from package-lock.json.
       - name: Install dependencies
         run: npm ci
 
-      #3.1 Run ESLint after installing dependencies
-      - name: Run ESLint
+      - name: Run lint
         run: npm run lint
 
-      # 4. Generate the isolated test environment file.
-      - name: Create test environment
-        run: |
-          cat > .env.test.local <<EOF
-          DB_HOST=$DB_HOST
-          DB_PORT=$DB_PORT
-          DB_TEST_NAME=$DB_TEST_NAME
-          DB_USER=$DB_USER
-          DB_PASSWORD=$DB_PASSWORD
-          SESSION_SECRET=$SESSION_SECRET
-          RATE_LIMIT_SECRET=$RATE_LIMIT_SECRET
-          EOF
-
-      # 5. Initialize the PostgreSQL schema.
-      - name: Initialize test database
-        run: npm run db:test:setup
-
-      # 6. Execute unit tests.
       - name: Run unit tests
         run: npm test
 
-      # 7. Execute PostgreSQL integration tests.
-      - name: Run integration tests
-        run: npm run test:integration
-
-      # 8. Execute React component tests.
       - name: Run component tests
         run: npm run test:components
 
-      # 9. Install Chromium and Linux dependencies.
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Run integration tests
+        run: npm run test:integration
 
-      # 10. Execute browser-based tests.
-      - name: Run end-to-end tests
-        run: npm run test:e2e
-
-      # 11. Verify the production build.
-      - name: Build application
+      - name: Build production app for E2E
         run: npm run build
 
-      # 12. Upload Playwright reports for debugging.
-      - name: Upload Playwright report
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report
-          path: playwright-report/
-          retention-days: 7
-          if-no-files-found: ignore
+      - name: Start production server for E2E
+        run: |
+          NODE_ENV=production DB_NAME=supportdesk_test npx next start --port 3100 --hostname localhost &
+          echo "Waiting for server to start..."
+          for i in $(seq 1 30); do
+            if curl -s http://localhost:3100 > /dev/null 2>&1; then
+              echo "Server is ready!"
+              break
+            fi
+            sleep 2
+          done
 
-      # 13. Upload screenshots and traces on failure.
-      - name: Upload failed test artifacts
+      - name: Run E2E tests
+        run: npx playwright test tests/e2e/supportdesk.spec.mjs --config=playwright.no-webserver.config.mjs
+
+      - name: Stop production server
+        if: always()
+        run: pkill -f "next start" || true
+
+      - name: Upload test artifacts
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-test-results
+          name: test-results
           path: test-results/
-          retention-days: 7
-          if-no-files-found: ignore

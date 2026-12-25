@@ -34,7 +34,7 @@ export default function DeleteTicketButton({ action }) {
           role="alertdialog"
           aria-label="Confirm ticket deletion"
         >
-          <p>
+          <p className={styles.confirmationP}>
             Are you sure you want to delete this ticket? All conversation
             messages will also be deleted.
           </p>

@@ -1,15 +1,27 @@
+/* =========================================
+   NEW TICKET PAGE
+========================================= */
+
 .page {
   width: 100%;
   min-height: 100%;
-  padding: 2.5rem 1.5rem;
-  background-color: #f9fafb;
+  padding: 2rem 2.5rem 3rem;
+  background-color: var(--background);
   display: flex;
   justify-content: center;
   align-items: flex-start;
+  max-width: 1400px;
+  margin: 0 auto;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .page {
-    padding: 1.5rem 1rem;
+    padding: 1.5rem 1.5rem 2.5rem;
+  }
+}
+
+@media (max-width: 540px) {
+  .page {
+    padding: 1.25rem 1.25rem 2rem;
   }
 }

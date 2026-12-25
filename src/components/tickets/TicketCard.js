@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { formatDate } from "@/lib/formatters";
+import { sanitizeText } from "@/lib/security.server";
 
 import styles from "./TicketCard.module.css";
 
@@ -32,11 +33,11 @@ export default function TicketCard({ ticket }) {
       </div>
 
       <Link href={`/tickets/${ticket.id}`} className={styles.title}>
-        {ticket.title ?? "Untitled Ticket"}
+        {sanitizeText(ticket.title ?? "Untitled Ticket")}
       </Link>
 
       {ticket.description && (
-        <p className={styles.description}>{ticket.description}</p>
+        <p className={styles.description}>{sanitizeText(ticket.description)}</p>
       )}
 
       <div className={styles.details}>
@@ -59,7 +60,7 @@ export default function TicketCard({ ticket }) {
           <span className={styles.footerLabel}>Assigned to</span>
 
           <span className={styles.footerValue}>
-            {ticket.assignedTo?.name ?? "Unassigned"}
+            {sanitizeText(ticket.assignedTo?.name ?? "Unassigned")}
           </span>
         </div>
 

@@ -1,3 +1,7 @@
+/* =========================================
+   DELETE TICKET BUTTON
+========================================= */
+
 .wrapper {
   flex-shrink: 0;
 }
@@ -6,51 +10,66 @@
 .confirmButton,
 .cancelButton {
   border: none;
-  border-radius: 8px;
-  padding: 0.7rem 1rem;
+  border-radius: var(--radius-md);
+  padding: 0.625rem 1rem;
   font: inherit;
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition:
+    background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .deleteButton,
 .confirmButton {
-  color: #ffffff;
-  background: #dc2626;
+  color: #0f172a;
+  background-color: #dc2626;
 }
 
 .deleteButton:hover,
 .confirmButton:hover {
-  background: #b91c1c;
+  background-color: #b91c1c;
+}
+
+.deleteButton:focus-visible,
+.confirmButton:focus-visible {
+  outline: 2px solid #dc2626;
+  outline-offset: 2px;
 }
 
 .confirmButton:disabled {
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 0.5;
 }
 
 .cancelButton {
-  color: #374151;
-  background: #f3f4f6;
+  color: #0f172a;
+  background-color: transparent;
+  border: 1px solid var(--border);
 }
 
 .cancelButton:hover {
-  background: #e5e7eb;
+  background-color: #e2e8f0;
+  border-color: #cbd5e1;
+}
+
+.cancelButton:focus-visible {
+  outline: 2px solid #0e7490;
+  outline-offset: 2px;
 }
 
 .confirmation {
   max-width: 330px;
   padding: 1rem;
   border: 1px solid #fecaca;
-  border-radius: 10px;
-  background: #fff7f7;
+  border-radius: var(--radius-lg);
+  background-color: #fee2e2;
 }
 
-.confirmation p {
+.confirmationP {
   margin: 0 0 1rem;
-  color: #7f1d1d;
+  color: #0f172a !important;
   font-size: 0.875rem;
   line-height: 1.5;
 }
@@ -60,4 +79,12 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deleteButton,
+  .confirmButton,
+  .cancelButton {
+    transition: none;
+  }
 }

@@ -3,50 +3,54 @@
 ========================================= */
 
 .link {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 39px;
-  padding: 0.55rem 0.9rem;
-  color: #64748b;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 8px;
+  min-height: 2.625rem; /* 42px */
+  padding: var(--space-2) var(--space-4);
+  color: var(--text-secondary);
   font-size: 0.875rem;
-  font-weight: 550;
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
   transition:
-    color 0.2s ease,
-    background-color 0.2s ease,
-    border-color 0.2s ease;
+    color var(--transition-fast),
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
 }
-
-/* =========================================
-   HOVER STATE
-========================================= */
 
 .link:hover {
-  color: #1e40af;
-  background: #f1f5f9;
+  color: var(--primary);
+  background-color: var(--primary-light);
+  border-color: transparent;
 }
 
-/* =========================================
-   ACTIVE ROUTE
-========================================= */
+/* Active navigation link */
 
 .active {
-  color: #1d4ed8;
-  background: #eff6ff;
-  border-color: #dbeafe;
-  font-weight: 650;
+  color: var(--primary);
+  background-color: var(--primary-light);
+  border-color: var(--primary-light);
+  font-weight: 600;
 }
 
 .active:hover {
-  color: #1e40af;
-  background: #dbeafe;
-  border-color: #bfdbfe;
+  color: var(--primary-hover);
+  background-color: var(--primary-light);
+  border-color: var(--primary-light);
+}
+
+/* Disabled navigation link during navigation */
+
+.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: not-allowed;
+  background-color: var(--surface-hover);
+  color: var(--text-muted);
+  border-color: var(--border);
 }
 
 /* =========================================
@@ -54,19 +58,19 @@
 ========================================= */
 
 .link:focus-visible {
-  outline: 3px solid rgba(37, 99, 235, 0.3);
-  outline-offset: 3px;
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 /* =========================================
    RESPONSIVE
 ========================================= */
 
-@media (max-width: 480px) {
+@media (max-width: 30rem) { /* 480px */
   .link {
-    min-height: 36px;
-    padding: 0.5rem 0.7rem;
-    font-size: 0.82rem;
+    min-height: 2.5rem; /* 40px */
+    padding: var(--space-2) var(--space-3);
+    font-size: 0.8125rem;
   }
 }
 

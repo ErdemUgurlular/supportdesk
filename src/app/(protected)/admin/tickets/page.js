@@ -5,6 +5,7 @@ import { getTicketsForCurrentUser } from "@/lib/dal/tickets-for-current-user";
 import { getFilteredTickets } from "@/lib/tickets/ticket-filters";
 
 import TicketList from "@/components/tickets/TicketList";
+import { SuspenseFallback } from "@/components/layout/SuspenseFallback";
 
 async function AdminTicketsContent({ searchParams }) {
   await connection();
@@ -35,7 +36,7 @@ async function AdminTicketsContent({ searchParams }) {
 
 export default function AdminTicketsPage({ searchParams }) {
   return (
-    <Suspense fallback={<p>Loading tickets...</p>}>
+    <Suspense fallback={<SuspenseFallback variant="tickets" />}>
       <AdminTicketsContent searchParams={searchParams} />
     </Suspense>
   );

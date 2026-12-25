@@ -1,6 +1,5 @@
 import "server-only";
 
-import { cacheLife, cacheTag } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { canAccessAdminArea } from "@/lib/authorization";
@@ -9,16 +8,10 @@ import { getCurrentUser } from "@/lib/auth";
 import pool from "@/lib/db";
 
 // =========================================
-// CACHED REPORTED TICKETS
+// REPORTED TICKETS
 // =========================================
 
 async function getCachedReportedTickets() {
-  "use cache";
-
-  cacheLife("minutes");
-
-  cacheTag("ticket-reports", "tickets");
-
   const result = await pool.query(
     `
       SELECT

@@ -1,8 +1,12 @@
+/* =========================================
+   TICKET LIST
+========================================= */
+
 .container {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 1rem 0 2rem;
+  padding: 2rem 2.5rem 3rem;
 }
 
 .header {
@@ -11,29 +15,34 @@
   justify-content: space-between;
   gap: 1rem;
   margin-bottom: 2rem;
+  flex-wrap: wrap;
 }
 
 .header h1 {
   margin: 0;
-  color: var(--text-primary, #1e293b);
-  font-size: 1.8rem;
+  color: var(--text-primary);
+  font-size: 1.875rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .header p {
   margin: 0.5rem 0 0;
-  color: var(--text-secondary, #64748b);
-  font-size: 0.95rem;
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
 }
 
 .ticketCount {
-  padding: 0.5rem 0.85rem;
-  background: #eff6ff;
-  color: #1d4ed8;
-  border-radius: 8px;
-  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0.875rem;
+  background-color: #d7eef2;
+  color: #0c5a6e;
+  border-radius: var(--radius-md);
+  font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
+  border: 1px solid #bfdbfe;
 }
 
 .filters {
@@ -47,20 +56,24 @@
 .select {
   width: 100%;
   min-width: 0;
-  padding: 0.75rem 0.9rem;
-  border: 1px solid var(--border-color, #e2e8f0);
-  border-radius: 8px;
-  background: var(--card-background, #fff);
-  color: var(--text-primary, #334155);
+  padding: 0.6875rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  color: var(--text-primary);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   outline: none;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
 .search:focus,
 .select:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
 }
 
 .select {
@@ -71,8 +84,8 @@
   display: flex;
   justify-content: space-between;
   margin: 1rem 0;
-  color: var(--text-secondary, #64748b);
-  font-size: 0.82rem;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
 }
 
 .ticketGrid {
@@ -81,23 +94,30 @@
   gap: 1.25rem;
 }
 
+.skeletonGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
 .emptyState {
-  padding: 4rem 1rem;
-  background: var(--card-background, #fff);
-  border: 1px dashed var(--border-color, #cbd5e1);
-  border-radius: 10px;
+  padding: 3rem 1.5rem;
+  background-color: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
   text-align: center;
 }
 
 .emptyState h3 {
   margin: 0 0 0.5rem;
-  color: var(--text-primary, #334155);
+  color: var(--text-primary);
 }
 
 .emptyState p {
   margin: 0;
-  color: var(--text-secondary, #64748b);
-  font-size: 0.9rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
 }
 
 @media (max-width: 950px) {
@@ -128,5 +148,12 @@
 
   .search {
     grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search,
+  .select {
+    transition: none;
   }
 }

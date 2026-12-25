@@ -10,8 +10,7 @@ import {
 } from "@/lib/admin-users";
 
 import UsersPageContent from "@/components/admin/users/UsersPageContent";
-
-export const instant = false;
+import { SuspenseFallback } from "@/components/layout/SuspenseFallback";
 
 async function AdminUsersPageContent() {
   // Retrieve the current authenticated user.
@@ -44,7 +43,7 @@ async function AdminUsersPageContent() {
 
 export default function AdminUsersPage() {
   return (
-    <Suspense fallback={<p>Loading users...</p>}>
+    <Suspense fallback={<SuspenseFallback variant="users" />}>
       <AdminUsersPageContent />
     </Suspense>
   );
