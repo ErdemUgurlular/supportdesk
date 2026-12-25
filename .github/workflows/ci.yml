@@ -17,8 +17,6 @@ jobs:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: supportdesk_test
-          SESSION_SECRET: a7f3k9m2p8v1w5x9b2n4m7q6t8r1s3d5
-          RATE_LIMIT_SECRET: k9m2p8v1w5x9b2n4m7q6t8r1s3d5a7f3
         options: >-
           --health-cmd "pg_isready -U postgres -d supportdesk_test"
           --health-interval 10s
