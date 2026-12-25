@@ -1,80 +1,52 @@
 # SupportDesk
 
-A full-stack IT support ticket management application built with Next.js, React and PostgreSQL. SupportDesk models an internal help desk where employees submit technical issues, support agents resolve assigned tickets, and administrators manage accounts and ticket workflows.
+[![CI](https://github.com/ErdemUgurlular/supportdesk/actions/workflows/ci.yml/badge.svg)](https://github.com/ErdemUgurlular/supportdesk/actions/workflows/ci.yml)
 
-[![CI](https://github.com/ErdemUgurlular/supportdesk/actions/workflows/ci.yml/badge.svg)](https://github.com/ErdemUgurlular/supportdesk/actions/workflows/ci.yml) ![Next.js](https://img.shields.io/badge/Next.js-16.4.6-black) ![React](https://img.shields.io/badge/React-19.3.0-61DAFB) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1) ![Node.js](https://img.shields.io/badge/Node.js-24.14.0-339933)
+SupportDesk is an internal IT help desk built with Next.js, React and PostgreSQL. Employees submit requests, administrators assign them to agents, and everyone involved can follow the conversation on the ticket.
 
-> Portfolio project designed for local evaluation. It models a single help desk with SaaS-style workflows; it is not a hosted or multi-tenant SaaS service.
+[Product tour](#product-tour) · [Local setup](#local-setup) · [Testing](#testing) · [Architecture](#architecture) · [Maintenance](#maintenance)
 
-## Contents
+![SupportDesk home page with sign-in and registration options](docs/screenshots/landing-page.png)
 
-- [Application screenshots](#application-screenshots)
-- [Features](#features)
-- [Technology stack](#technology-stack)
-- [Architecture](#architecture)
-- [Database design](#database-design)
-- [Authentication and security](#authentication-and-security)
-- [Getting started](#getting-started)
-- [Testing](#testing)
-- [Continuous integration](#continuous-integration)
-- [Database maintenance](#database-maintenance)
-- [Project structure](#project-structure)
-- [Scope and limitations](#scope-and-limitations)
+## Product tour
 
-## Application screenshots
+### From request to resolution
 
-Actual application screens captured in the local development environment.
+1. **An employee** signs up and waits for account approval. Once approved, they can create a ticket with a title, description and priority.
+2. **An administrator** reviews the queue, filters tickets and assigns an agent.
+3. **The agent** updates the status and asks follow-up questions in the conversation. The employee can reply and track progress from their dashboard.
+4. **An administrator** can review reported tickets separately and clear a report once it has been addressed.
 
-### Landing page
+The screenshots use fictional accounts. Select a dashboard to see it at full size.
 
-Public entry point for registration and sign-in.
+| Employee · light theme | Agent · dark theme |
+| --- | --- |
+| [![Maya's active and resolved tickets](docs/screenshots/user-dashboard.png)](docs/screenshots/user-dashboard.png) | [![Alex's assigned workload by status](docs/screenshots/agent-dashboard.png)](docs/screenshots/agent-dashboard.png) |
 
-![Landing page](docs/screenshots/landing-page.png)
+### Ticket queue
 
-### User dashboard
+Administrators can narrow the queue before opening a request to review its priority, status and assignment.
 
-Personal ticket statistics, active requests and resolved tickets.
-
-![User dashboard](docs/screenshots/user-dashboard.png)
+![Administrator ticket filters and support requests](docs/screenshots/all-tickets.png)
 
 <details>
-<summary>More application screens</summary>
+<summary>View the ticket conversation, administrator dashboard and reports</summary>
 
-### Administrator dashboard
+#### Ticket conversation
 
-System-wide ticket statistics and recent support requests.
+Maya reports that her VPN disconnects during calls. Alex asks which network she uses and suggests trying an updated profile.
 
-![Administrator dashboard](docs/screenshots/admin-dashboard.png)
+![VPN ticket with assignment controls and replies from Maya and Alex](docs/screenshots/admin-ticket-details.png)
 
-### Ticket management
+#### Administrator dashboard
 
-Search, filter and sort support tickets by status and priority.
+![Ticket totals, recent requests and administration shortcuts](docs/screenshots/admin-dashboard.png)
 
-![Ticket management](docs/screenshots/all-tickets.png)
+#### Reported tickets
 
-### Ticket details and conversation
-
-Administrator controls for assignment, status updates and ticket conversations.
-
-![Ticket details and conversation](docs/screenshots/admin-ticket-details.png)
-
-### Reported tickets
-
-Administrator review and removal of ticket reports.
-
-![Reported tickets](docs/screenshots/reported-tickets.png)
+![Reported requests awaiting administrator review](docs/screenshots/reported-tickets.png)
 
 </details>
-
-## Features
-
-- Registration with administrator approval and role-based dashboards.
-- Ticket creation, assignment, status updates, priorities and threaded ticket comments.
-- Ticket search, filtering, sorting and pagination.
-- Ticket reporting and administrator review of reported tickets.
-- Account approval, rejection, role changes and deletion, with safeguards for administrator accounts.
-- Database-backed sessions, refresh-token rotation and authentication rate limiting.
-- Cached server-side data access with mutation-driven invalidation.
 
 ### Roles and permissions
 
@@ -90,124 +62,9 @@ Administrator review and removal of ticket reports.
 
 New accounts begin as `pending`. Only approved accounts can authenticate. Ticket statuses are `open`, `in_progress`, `resolved` and `closed`; priorities are `low`, `medium`, `high` and `urgent`.
 
-## Technology stack
+## Local setup
 
-| Layer | Technology |
-| --- | --- |
-| Application | Next.js 16.4.6 (App Router, Server Components, Server Actions) |
-| UI | React 19.3.0, JavaScript, CSS Modules |
-| Runtime | Node.js 24.14.0 |
-| Database | PostgreSQL (17 in CI), `pg` connection pool, parameterized SQL |
-| Authentication | `jose`, `bcryptjs`, Node.js crypto |
-| Testing | Vitest, React Testing Library, jsdom, Playwright Chromium |
-| Quality and automation | ESLint, GitHub Actions |
-
-## Architecture
-
-```mermaid
-flowchart TD
-    B[Browser / React UI] --> N[Next.js App Router]
-    N --> G[Authentication and role gates]
-    G --> D[Server-side data access layer]
-    N --> A[Server Actions / Route Handlers]
-    A --> V[Validation and authorization]
-    V --> P[(PostgreSQL)]
-    D --> C[Cache Components]
-    C --> P
-    V --> I[Cache tag invalidation]
-    I --> C
-```
-
-The application separates presentation, request-time authentication, data access and mutations. Server Actions enforce permissions independently of UI visibility. Ticket queries are scoped by authenticated identity and role.
-
-Next.js Cache Components are enabled. Data access functions use `use cache`, `cacheLife` and `cacheTag`; successful mutations invalidate relevant tags using `updateTag`. Authentication is performed outside persistent caches. Comments become visible to other sessions on a fresh request rather than through a live messaging connection.
-
-### Main routes
-
-| Route | Purpose |
-| --- | --- |
-| `/`, `/login`, `/sign-up` | Public landing and authentication |
-| `/dashboard` | Role-specific dashboard |
-| `/tickets`, `/tickets/new` | User tickets and creation |
-| `/assigned-tickets` | Agent workload |
-| `/tickets/[ticketId]` | Authorized ticket details and comments |
-| `/admin/users` | Account management |
-| `/admin/tickets` | All tickets |
-| `/admin/reports` | Reported tickets |
-| `/api/auth/me`, `/api/auth/refresh` | Session information and refresh |
-| `/api/tickets` | Authenticated ticket retrieval |
-
-## Database design
-
-```mermaid
-erDiagram
-    USERS ||--o{ USER_SESSIONS : owns
-    USERS ||--o{ TICKETS : creates
-    USERS o|--o{ TICKETS : assigned_to
-    USERS ||--o{ TICKET_COMMENTS : writes
-    TICKETS ||--o{ TICKET_COMMENTS : contains
-    AUTH_RATE_LIMITS {
-        varchar key_hash PK
-        integer attempts
-        timestamptz expires_at
-    }
-    USERS {
-        bigint id PK
-        varchar email UK
-        varchar role
-        varchar account_status
-    }
-    USER_SESSIONS {
-        uuid id PK
-        bigint user_id FK
-        varchar refresh_token_hash UK
-        timestamptz expires_at
-        timestamptz absolute_expires_at
-        timestamptz revoked_at
-    }
-    TICKETS {
-        bigint id PK
-        bigint user_id FK
-        bigint assigned_to FK
-        varchar status
-        varchar priority
-        boolean report_status
-    }
-    TICKET_COMMENTS {
-        bigint id PK
-        bigint ticket_id FK
-        bigint user_id FK
-        text message
-    }
-```
-
-The schema includes foreign keys, unique email and refresh-token constraints, status and role checks, query indexes, automatic `updated_at` triggers and a trigger preventing unapproved users from creating tickets. Rate limit counters are independent of user records, allowing throttling before an account exists.
-
-## Authentication and security
-
-- Passwords are hashed using bcrypt with 12 salt rounds.
-- Access tokens are signed JWTs (HS256) with a 15-minute lifetime.
-- Random refresh tokens are stored as hashes in PostgreSQL; sessions have a seven-day rolling expiry and a 30-day absolute expiry.
-- Authentication cookies are HTTP-only, SameSite=Lax and Secure in production mode.
-- Session validation checks revocation, expiration and current account approval. Role and account changes revoke affected sessions.
-- Administrative mutations use transactions and advisory locking to protect account-management invariants.
-- Authentication rate limiting uses atomic PostgreSQL upserts and HMAC-SHA256 identifiers, with separate fixed windows for each operation.
-
-| Operation | Email-based limit |
-| --- | --- |
-| Sign in | 5 submissions per 15 minutes |
-| Sign up | 3 submissions per 60 minutes |
-
-Validly formatted submissions count even if authentication succeeds. Expired counters reset on the next attempt. The optional trusted-IP limiter is disabled for the intended local setup; do not configure a client IP header unless a trusted proxy overwrites it.
-
-## Getting started
-
-### Prerequisites
-
-- Node.js 24.14.0 and npm
-- PostgreSQL (17 recommended to match CI)
-- pgAdmin or another PostgreSQL client
-- Git
+Use Node.js 24 with npm, PostgreSQL and a SQL client such as pgAdmin. [GitHub Actions](.github/workflows/ci.yml) uses Node.js 24.14.0 and PostgreSQL 15.
 
 ### 1. Clone and install
 
@@ -217,21 +74,13 @@ cd supportdesk
 npm ci
 ```
 
-### 2. Initialize the development database
+### 2. Create the development database
 
-Create a PostgreSQL database named `supportdesk` and a database user with the necessary schema and application permissions. Connect to that database in pgAdmin and open `SupportDesk_database_setup.sql`.
-
-**Execute only the schema portion before the marker `-- 9. OPTIONAL: PROMOTE YOUR FIRST ACCOUNT TO ADMIN`.** Do not execute the optional sample-ticket section on a fresh database: it requires an approved account.
+Create a database named `supportdesk` owned by your development PostgreSQL role. Connect to it in pgAdmin and execute sections 1–6 of [the setup script](SupportDesk_database_setup.sql). The script creates the tables, indexes and triggers inside the selected database. Sections 7 and 8 contain commented examples for administrator setup and sample tickets.
 
 ### 3. Configure the environment
 
-Copy the supplied template (Git Bash/macOS/Linux):
-
-```bash
-cp env.local.example .env.local
-```
-
-Set the actual values in `.env.local`:
+Copy [.env.local.example](.env.local.example) to `.env.local` in the project root. Fill in your database credentials and generate a separate value for each secret.
 
 ```dotenv
 DB_HOST=localhost
@@ -243,7 +92,7 @@ SESSION_SECRET=your_random_session_secret
 RATE_LIMIT_SECRET=your_random_rate_limit_secret
 ```
 
-Generate two independent secrets by running the following command twice:
+Run this command once per secret.
 
 ```bash
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
@@ -274,7 +123,7 @@ WHERE LOWER(email) = LOWER('your-email@example.com')
 RETURNING id, full_name, email, role, account_status;
 ```
 
-Sign in with that account. Register additional accounts and use the admin dashboard to approve them and assign roles. Optionally execute the sample-ticket section of the SQL setup file after eligible accounts exist.
+Sign in with that account. Register additional accounts and use the admin dashboard to approve them and assign roles. To try the full workflow, approve one employee and one agent, then create a ticket as the employee.
 
 ### 6. Production build check
 
@@ -282,49 +131,22 @@ Sign in with that account. Register additional accounts and use the admin dashbo
 npm run build
 ```
 
-`npm start` runs the production build. Production-mode secure cookies require an appropriate HTTPS environment for reliable authentication; the development server is the intended local demonstration workflow.
+`npm start` runs the production build. Use HTTPS for production deployments because the application sets secure cookies in production.
 
 ## Testing
 
-The repository contains 99 defined automated test cases across four layers (including parameterized cases).
+Create a separate database named `supportdesk_test`. Copy [.env.test.local.example](.env.test.local.example) to `.env.test.local` and set the test credentials, `DB_TEST_NAME=supportdesk_test` and two independent test secrets. Leave `TRUSTED_CLIENT_IP_HEADER` unset.
 
-| Suite | Cases | Coverage focus |
-| --- | ---: | --- |
-| Unit | 42 | Authorization, sessions, authentication actions, ticket filters |
-| Integration | 35 | Real PostgreSQL workflows, constraints, rate limits, concurrent requests |
-| Component | 13 | Forms, ticket controls, chat, filters, administrator actions |
-| End-to-end | 9 | Browser authentication, rate limiting, cross-role ticket lifecycle |
-| **Total** | **99** | |
-
-### Set up the isolated test database
-
-Create a separate database named `supportdesk_test`. Never use the development database for integration or browser tests.
+Run these commands from the project root. The setup script reads the process environment, so pass the test file explicitly.
 
 ```bash
-cp env.test.example .env.test.local
-```
-
-Configure `.env.test.local` as follows (use your own test credentials and test-only secrets):
-
-```dotenv
-DB_HOST=localhost
-DB_PORT=5432
-DB_TEST_NAME=supportdesk_test
-DB_USER=your_database_user
-DB_PASSWORD=your_database_password
-SESSION_SECRET=your_test_only_session_secret_at_least_32_characters
-RATE_LIMIT_SECRET=your_test_only_rate_limit_secret_at_least_32_characters
-TRUSTED_CLIENT_IP_HEADER=
-```
-
-Use `DB_TEST_NAME`, not just `DB_NAME`, because the test scripts explicitly validate this variable.
-
-```bash
-npm run db:test:setup
+node --env-file=.env.test.local scripts/setup-test-db.mjs
 npx playwright install chromium
+npm run lint
+npm run test:all
 ```
 
-The setup script checks the database name and initializes only the schema, excluding optional administrator promotion and sample data. Playwright launches its own Next.js development server on port 3100 and points it at the test database.
+The setup script verifies the database name and skips administrator promotion and sample tickets. Playwright builds the app and starts a production server on port 3100. Stop any other Next.js process using the same build directory before running browser tests.
 
 ### Test commands
 
@@ -342,67 +164,52 @@ The setup script checks the database name and initializes only the schema, exclu
 | `npm run test:e2e:report` | Open HTML test report |
 | `npm run test:all` | Run all four test suites |
 
-Recommended verification before committing:
+### Continuous integration
 
-```bash
-npm run lint
-npm run test:all
-npm run build
-```
+Pushes to `main` and pull requests targeting it run [CI](.github/workflows/ci.yml). The workflow installs locked dependencies, checks lint, runs unit and component tests, initializes a temporary PostgreSQL database, runs integration and browser tests, and checks the production build. Look for the Playwright report and failure artifacts on the workflow run.
 
-## Continuous integration
+## Architecture
 
-The `SupportDesk CI` GitHub Actions workflow runs on pushes, pull requests and manual dispatch. It provisions a temporary PostgreSQL 17 service, installs locked dependencies, checks lint, initializes the test schema, runs all four test suites and verifies the Next.js build. Playwright reports and failure artifacts are uploaded for debugging. The badge above links to actual workflow status.
+Next.js App Router pages render the interface with React and CSS Modules. [Server Actions](src/lib/actions) validate changes and check permissions. The [data access layer](src/lib/dal) scopes ticket queries to the signed-in account and uses a shared PostgreSQL connection pool.
 
-## Database maintenance
+### Main routes
 
-Run these commands from the project root with the intended development database configured:
+| Route | Purpose |
+| --- | --- |
+| `/`, `/login`, `/sign-up` | Public landing and authentication |
+| `/dashboard` | Role-specific dashboard |
+| `/tickets`, `/tickets/new` | User tickets and creation |
+| `/assigned-tickets` | Agent workload |
+| `/tickets/[ticketId]` | Authorized ticket details and comments |
+| `/admin/users` | Account management |
+| `/admin/tickets` | All tickets |
+| `/admin/reports` | Reported tickets |
+| `/api/auth/me`, `/api/auth/refresh` | Session information and refresh |
+| `/api/tickets` | Authenticated ticket retrieval |
+
+### Data and authentication
+
+- **Accounts** — `users` stores roles, approval decisions and bcrypt password hashes. New accounts need approval before sign-in.
+- **Sessions** — `user_sessions` stores hashed refresh tokens. Access tokens expire after 15 minutes. Sessions have a seven-day rolling expiry and a 30-day maximum lifetime.
+- **Tickets** — `tickets` links each request to its creator and optional assignee. The report flag is independent of the resolution status. `ticket_comments` stores the conversation.
+- **Rate limits** — `auth_rate_limits` tracks attempts by hashed identifier. Successful submissions also count toward the limit.
+
+## Maintenance
+
+Check the target database in `.env.local` before running cleanup. These commands remove expired rate limits and eligible expired or revoked sessions.
 
 ```bash
 npm run db:cleanup:sessions
-node scripts/cleanup-rate-limit.mjs
+npm run db:cleanup:rate-limits
+npm run db:cleanup
 ```
 
-The session script deletes expired sessions, absolutely expired sessions, or sessions revoked at least 30 days ago. The rate limit script deletes expired counters. Active records are preserved by the deletion predicates.
+The last command runs both tasks. The repository does not schedule them automatically.
 
-These are standalone maintenance scripts; the repository does not include an automatic scheduler. For local Windows use, they can be scheduled hourly using Task Scheduler, with the project root as the working directory. PostgreSQL must be running. Expiration is enforced by the application even when maintenance has not run.
+## Scope
 
-## Project structure
-
-```text
-supportdesk/
-├── .github/workflows/ci.yml
-├── scripts/                 # Database setup, cleanup, E2E server
-├── src/
-│   ├── app/                 # App Router pages, layouts, API routes
-│   │   ├── (public)/
-│   │   ├── (protected)/
-│   │   └── api/
-│   ├── components/          # Forms, dashboards, tickets, admin UI
-│   └── lib/
-│       ├── actions/         # Server-side mutations
-│       ├── dal/             # Cached and authorized data access
-│       ├── auth.js
-│       ├── authorization.js
-│       ├── db.js
-│       └── rate-limit.js
-├── tests/
-│   ├── unit/
-│   ├── integration/
-│   ├── components/
-│   └── e2e/
-├── SupportDesk_database_setup.sql
-├── env.local.example
-├── env.test.example
-└── package.json
-```
-
-## Scope and limitations
-
-SupportDesk is a local portfolio application, not a production security-certified service. It does not implement tenant isolation, billing, email verification, password recovery or real-time messaging. Email-only throttling does not prevent distributed attempts against many different accounts and can temporarily lock out a targeted email. Public deployment would require additional operational and security controls.
+This portfolio project models one organization's support desk. It does not include tenant isolation, password recovery, email verification or live chat. Refresh the ticket to see new replies from another session.
 
 ## Author
 
 [Erdem Uğurlular](https://github.com/ErdemUgurlular)
-
-Built as a full-stack portfolio project to demonstrate application architecture, relational data modeling, secure authentication patterns and automated software testing.
