@@ -39,6 +39,125 @@ const pool = new Pool({
   connectionTimeoutMillis: 5000,
 });
 
+/**
+ * Splits a SQL script into individual statements.
+ * Handles dollar-quoted strings ($$ ... $$), single-quoted strings,
+ * line comments (--) and block comments.
+ */
+function splitSqlStatements(sql) {
+  const statements = [];
+  let current = "";
+  let inDollarQuote = false;
+  let dollarTag = "";
+  let inSingleQuote = false;
+  let inBlockComment = false;
+  let inLineComment = false;
+  let i = 0;
+
+  while (i < sql.length) {
+    const char = sql[i];
+    const next = sql[i + 1];
+
+    if (inLineComment) {
+      current += char;
+      if (char === "\n") {
+        inLineComment = false;
+      }
+      i++;
+      continue;
+    }
+
+    if (inBlockComment) {
+      current += char;
+      if (char === "*" && next === "/") {
+        inBlockComment = false;
+        i++;
+      }
+      i++;
+      continue;
+    }
+
+    if (inSingleQuote) {
+      current += char;
+      if (char === "'" && sql[i - 1] !== "\\") {
+        inSingleQuote = false;
+      }
+      i++;
+      continue;
+    }
+
+    if (inDollarQuote) {
+      current += char;
+      if (char === "$") {
+        const rest = sql.slice(i);
+        if (rest.startsWith(dollarTag)) {
+          current += dollarTag.slice(1);
+          i += dollarTag.length - 1;
+          inDollarQuote = false;
+          dollarTag = "";
+        }
+      }
+      i++;
+      continue;
+    }
+
+    if (char === "-" && next === "-") {
+      inLineComment = true;
+      current += char + next;
+      i += 2;
+      continue;
+    }
+
+    if (char === "/" && next === "*") {
+      inBlockComment = true;
+      current += char + next;
+      i += 2;
+      continue;
+    }
+
+    if (char === "'") {
+      inSingleQuote = true;
+      current += char;
+      i++;
+      continue;
+    }
+
+    if (char === "$") {
+      const match = sql.slice(i).match(/^\$(\w*)\$/);
+      if (match) {
+        inDollarQuote = true;
+        dollarTag = match[0];
+        current += dollarTag;
+        i += dollarTag.length;
+        continue;
+      }
+      current += char;
+      i++;
+      continue;
+    }
+
+    if (char === ";") {
+      const trimmed = current.trim();
+      if (trimmed.length > 0) {
+        statements.push(trimmed);
+      }
+      current = "";
+      i++;
+      continue;
+    }
+
+    current += char;
+    i++;
+  }
+
+  const trimmed = current.trim();
+  if (trimmed.length > 0) {
+    statements.push(trimmed);
+  }
+
+  return statements;
+}
+
 try {
   const databaseResult = await pool.query("SELECT current_database() AS name");
   const actualDatabaseName = databaseResult.rows[0]?.name;
@@ -72,10 +191,14 @@ try {
     );
   }
 
-  await pool.query(schemaSql);
+  const statements = splitSqlStatements(schemaSql);
+
+  for (const statement of statements) {
+    await pool.query(statement);
+  }
 
   console.log(
-    `SupportDesk schema is ready in ${expectedDatabaseName}. Optional admin/sample data was not executed.`,
+    `SupportDesk schema is ready in ${expectedDatabaseName}. Executed ${statements.length} statement(s). Optional admin/sample data was not executed.`,
   );
 } finally {
   await pool.end();
